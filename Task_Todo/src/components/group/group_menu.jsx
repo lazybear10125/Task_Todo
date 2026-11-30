@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import Button from "../button/button";
 
-export default function GroupMenu({ groupId, onAddTask, onDeleteGroup }) {
+export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -30,12 +30,12 @@ export default function GroupMenu({ groupId, onAddTask, onDeleteGroup }) {
   }, [isOpen]);
 
   function handleAddTask() {
-    onAddTask?.(groupId);
+    onAddTask?.(group.id);
     handleClose();
   }
 
   function handleDeleteGroup() {
-    onDeleteGroup?.(groupId);
+    onDeleteGroup?.(group.id);
     handleClose();
   }
 

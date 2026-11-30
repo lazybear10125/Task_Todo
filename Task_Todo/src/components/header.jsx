@@ -8,14 +8,14 @@ export default function Header({
 }) {
   const [groupTitle, setGroupTitle] = useState("");
 
-  function handleSubmit(e) {
+  function handleAddGroupSubmit(e) {
     e.preventDefault();
     if (onAddGroup(groupTitle)) {
       setGroupTitle("");
     }
   }
 
-  function handleDelete() {
+  function handleDeleteGroupClick() {
     onDeleteGroup(groupTitle);
     setGroupTitle("");
   }
@@ -27,7 +27,7 @@ export default function Header({
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <form className="flex items-center gap-2" onSubmit={handleSubmit}>
+        <form className="flex items-center gap-2" onSubmit={handleAddGroupSubmit}>
           <input
             type="text"
             placeholder="Enter group name..."
@@ -42,7 +42,7 @@ export default function Header({
           >
             + Add Group
           </Button>
-          <Button type="button" variant="delete" onClick={handleDelete}>
+          <Button type="button" variant="delete" onClick={handleDeleteGroupClick}>
             - Delete Group
           </Button>
         </form>

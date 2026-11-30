@@ -9,7 +9,7 @@ export default function TodoPage() {
     editTask,
     handleAddGroup,
     handleDeleteGroup,
-    handleOpenTaskModal,
+    handleOpenAddTaskModal,
     handleCloseTaskModal,
     handleOpenEditTaskModal,
     handleSaveTask,
@@ -22,14 +22,14 @@ export default function TodoPage() {
       <Header
         onAddGroup={handleAddGroup}
         onDeleteGroup={handleDeleteGroup}
-        onOpenAddTask={handleOpenTaskModal}
+        onOpenAddTask={handleOpenAddTaskModal}
       />
 
       <main className="flex-1 flex overflow-y-auto overflow-x-hidden">
         <GroupList
           groups={groups}
           onStatusChange={handleChangeStatus}
-          onAddTask={handleOpenTaskModal}
+          onAddTask={handleOpenAddTaskModal}
           onDeleteGroup={handleDeleteGroup}
           onDeleteTask={handleDeleteTask}
           onEditTask={handleOpenEditTaskModal}

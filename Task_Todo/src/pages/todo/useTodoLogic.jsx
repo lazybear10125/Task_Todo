@@ -24,11 +24,11 @@ export const useTodo = () => {
     );
   };
 
-  const handleOpenTaskModal = (targetStatus) => {
+  const handleOpenAddTaskModal = (status) => {
     setEditTask(null);
     const validStatus =
-      typeof targetStatus === "string" || typeof targetStatus === "number"
-        ? targetStatus
+      typeof status === "string" || typeof status === "number"
+        ? status
         : groups[0]?.id || 1;
     setDefaultStatus(validStatus);
     setShowTaskModal(true);
@@ -128,8 +128,8 @@ export const useTodo = () => {
     );
   };
 
-  const handleDeleteGroup = (target = "") => {
-    const clean = String(target || "")
+  const handleDeleteGroup = (groupIdOrTitle = "") => {
+    const clean = String(groupIdOrTitle || "")
       .trim()
       .toLowerCase();
     setGroups((prev) => {
@@ -177,7 +177,7 @@ export const useTodo = () => {
     editTask,
     handleAddGroup,
     handleDeleteGroup,
-    handleOpenTaskModal,
+    handleOpenAddTaskModal,
     handleCloseTaskModal,
     handleOpenEditTaskModal,
     handleSaveTask,

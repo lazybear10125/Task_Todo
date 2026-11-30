@@ -2,7 +2,6 @@ import Button from "../../button/button";
 
 export default function TaskItem({
   task,
-  currentGroupId,
   allGroups = [],
   onStatusChange,
   onDeleteTask,
@@ -67,7 +66,7 @@ export default function TaskItem({
         <span className="text-[#64748b]">Status:</span>
         <select
           className="bg-[#f1f5f9] border border-[#cbd5e1] rounded-md px-2 py-0.75 text-xs text-[#334155] cursor-pointer outline-none"
-          value={task.status ?? currentGroupId}
+          value={task.status}
           onChange={handleStatusChange}
         >
           {allGroups.map(function (item) {

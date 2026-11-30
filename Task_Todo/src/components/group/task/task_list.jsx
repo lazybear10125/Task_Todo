@@ -6,7 +6,6 @@ import TaskItem from "./task_item";
 
 export default function TaskList({
   tasks = [],
-  currentGroupId,
   allGroups = [],
   onStatusChange,
   onDeleteTask,
@@ -28,7 +27,6 @@ export default function TaskList({
               <TaskItem
                 key={task.id}
                 task={task}
-                currentGroupId={currentGroupId}
                 allGroups={allGroups}
                 onStatusChange={onStatusChange}
                 onDeleteTask={onDeleteTask}

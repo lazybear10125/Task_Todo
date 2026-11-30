@@ -21,7 +21,7 @@ export default function GroupItem({
         </div>
 
         <GroupMenu
-          groupId={group.id}
+          group={group}
           onAddTask={onAddTask}
           onDeleteGroup={onDeleteGroup}
         />
@@ -29,7 +29,6 @@ export default function GroupItem({
 
       <TaskList
         tasks={tasks}
-        currentGroupId={group.id}
         allGroups={allGroups}
         onStatusChange={onStatusChange}
         onDeleteTask={onDeleteTask}
