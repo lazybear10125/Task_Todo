@@ -1,36 +1,40 @@
+import { useState } from "react";
 import Button from "./button/button";
 
-// Component thanh điều hướng đầu trang (Header): quản lý tạo/xóa nhóm và tạo công việc
 export default function Header({
-  newGroupTitle,
-  onNewGroupTitleChange,
   onAddGroup,
-  onDeleteGroupByName,
+  onDeleteGroup,
   onOpenAddTask,
 }) {
-  // Logic xử lý khi người dùng thay đổi văn bản trong ô nhập tên nhóm
-  function handleInputChange(e) {
-    onNewGroupTitleChange(e.target.value);
+  const [groupTitle, setGroupTitle] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (onAddGroup(groupTitle)) {
+      setGroupTitle("");
+    }
+  }
+
+  function handleDelete() {
+    onDeleteGroup(groupTitle);
+    setGroupTitle("");
   }
 
   return (
     <header className="bg-white border-b border-[#e2e8f0] px-6 py-4 flex justify-between items-center flex-wrap gap-4">
-      {/* Tiêu đề ứng dụng */}
       <div className="flex items-center gap-3">
         <h1 className="m-0 text-[20px] font-bold text-[#0f172a]">Todo Task</h1>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        {/* Form nhập tên nhóm mới, thêm nhóm hoặc xóa nhóm theo tên */}
-        <form className="flex items-center gap-2" onSubmit={onAddGroup}>
+        <form className="flex items-center gap-2" onSubmit={handleSubmit}>
           <input
             type="text"
-            placeholder="Enter NameGroup News..."
+            placeholder="Enter group name..."
             className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none w-45 focus:border-[#2563eb]"
-            value={newGroupTitle}
-            onChange={handleInputChange}
+            value={groupTitle}
+            onChange={(e) => setGroupTitle(e.target.value)}
           />
-          {/* Nút submit kích hoạt hàm onAddGroup */}
           <Button
             type="submit"
             variant="add"
@@ -38,13 +42,11 @@ export default function Header({
           >
             + Add Group
           </Button>
-          {/* Nút xóa nhóm theo tên đang nhập trong ô input */}
-          <Button type="button" variant="delete" onClick={onDeleteGroupByName}>
+          <Button type="button" variant="delete" onClick={handleDelete}>
             - Delete Group
           </Button>
         </form>
 
-        {/* Nút mở nhanh Modal tạo công việc mới */}
         <Button
           type="button"
           variant="add"

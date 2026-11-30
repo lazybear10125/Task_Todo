@@ -1,6 +1,5 @@
-import GroupItem from "./groupItem";
+import GroupItem from "./group_item";
 
-// Component hiển thị danh sách toàn bộ các cột nhóm (Board Layout)
 export default function GroupList({
   groups = [],
   onStatusChange,

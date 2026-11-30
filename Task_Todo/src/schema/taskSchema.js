@@ -4,12 +4,12 @@ export const taskSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Title no Space")
-    .max(20, "Title max keyword 20"),
+    .min(1, "Title is required")
+    .max(20, "Title must be at most 20 characters"),
   description: z
     .string()
     .trim()
-    .min(1, "Description no Space")
-    .max(50, "Description max keyword 50"),
+    .min(1, "Description is required")
+    .max(50, "Description must be at most 50 characters"),
   status: z.union([z.string(), z.number()]).optional(),
 });

@@ -2,7 +2,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import TaskItem from "./taskItem";
+import TaskItem from "./task_item";
 
 export default function TaskList({
   tasks = [],
@@ -13,7 +13,6 @@ export default function TaskList({
   onEditTask,
 }) {
   const isEmpty = !tasks || tasks.length === 0;
-  // tasksIds la mang moi duoc map tu tasks
   const taskIds = tasks.map((task) => task.id);
 
   return (
@@ -21,7 +20,7 @@ export default function TaskList({
       <div className="flex flex-col gap-4 mt-3.5 min-h-20 w-full min-w-0 flex-1">
         {isEmpty ? (
           <div className="text-center text-[#94a3b8] text-[13px] py-6 px-2 border border-dashed border-[#cbd5e1] rounded-lg">
-            No Problem
+            No tasks yet
           </div>
         ) : (
           tasks.map(function (task) {

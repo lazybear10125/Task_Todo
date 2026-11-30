@@ -1,12 +1,12 @@
 export { default as Button } from "./button/button";
 
-export { default as GroupItem } from "./group/groupItem";
-export { default as GroupList } from "./group/groupList";
-export { default as GroupMenu } from "./group/groupMenu";
+export { default as GroupItem } from "./group/group_item";
+export { default as GroupList } from "./group/group_list";
+export { default as GroupMenu } from "./group/group_menu";
 
-export { default as TaskForm } from "./group/task/taskForm";
-export { default as TaskItem } from "./group/task/taskItem";
-export { default as TaskList } from "./group/task/taskList";
+export { default as TaskForm } from "./group/task/task_form";
+export { default as TaskItem } from "./group/task/task_item";
+export { default as TaskList } from "./group/task/task_list";
 
 export { default as Header } from "./header";
 export { default as Modal } from "./modal";

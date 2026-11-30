@@ -3,18 +3,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { taskSchema } from "../../../schema/taskSchema";
 import Button from "../../button/button";
-
-// Form thêm mới hoặc chỉnh sửa công việc (Task)
+// task-form
 export default function TaskForm({
   groups = [],
-  defaultGroupId,
+  defaultStatus,
   taskToEdit = null,
   isEditMode = false,
   onClose,
-  onAddTask,
-  onUpdateTask,
+  onSaveTask,
 }) {
-  // Khởi tạo React Hook Form kết hợp với Zod schema để tự động xác thực dữ liệu
   const {
     register,
     handleSubmit,
@@ -29,63 +26,52 @@ export default function TaskForm({
     },
   });
 
-  // Đồng bộ dữ liệu vào Form khi component mount hoặc khi taskToEdit/defaultGroupId thay đổi:
-  // Nếu đang chỉnh sửa: nạp dữ liệu cũ của taskToEdit
-  // Nếu tạo mới: nạp giá trị mặc định theo defaultGroupId hoặc nhóm đầu tiên
   useEffect(() => {
     reset({
       title: taskToEdit?.title || "",
       description: taskToEdit?.description || "",
       status:
-        taskToEdit?.groupId ??
         taskToEdit?.status ??
-        defaultGroupId ??
+        defaultStatus ??
         groups[0]?.id ??
         1,
     });
-  }, [taskToEdit, defaultGroupId, groups, reset]);
+  }, [taskToEdit, defaultStatus, groups, reset]);
 
-  // Logic hủy thao tác: reset lại dữ liệu của form và đóng modal
   function handleCancel() {
     reset({
       title: taskToEdit?.title || "",
       description: taskToEdit?.description || "",
       status:
-        taskToEdit?.groupId ??
         taskToEdit?.status ??
-        defaultGroupId ??
+        defaultStatus ??
         groups[0]?.id ??
-        1, // Giá trị dự phòng để tránh undefined hoặc null
+        1,
     });
     if (!onClose) return;
     onClose();
   }
 
-  // Logic xử lý khi người dùng submit form hợp lệ:
-  // 1. Chuẩn hóa chuỗi (trim) cho title và description
-  // 2. Kiểm tra chế độ: nếu là Edit -> gọi onUpdateTask, nếu là Add -> gọi onAddTask
-  // 3. Đóng form và reset sau khi hoàn tất
   function handleFormSubmit(data) {
-    const taskPayload = {
+    const taskData = {
       title: data.title.trim(),
       description: data.description.trim(),
       status: data.status,
-      groupId: data.status,
     };
 
-    if (isEditMode) {
-      if (onUpdateTask) {
-        onUpdateTask({
-          ...taskToEdit,
-          ...taskPayload,
-        });
-      }
-      handleCancel();
-      return;
-    }
+    if (onSaveTask) {
+      // Gọi hàm lưu task và nhận kết quả (true: thành công, false: trùng tiêu đề)
+      const isSuccess = onSaveTask(
+        isEditMode
+          ? {
+              ...taskToEdit,
+              ...taskData,
+            }
+          : taskData,
+      );
 
-    if (onAddTask) {
-      onAddTask(taskPayload);
+      // Nếu thất bại (trùng lặp task), dừng lại ngay và không đóng form để giữ nguyên dữ liệu vừa nhập
+      if (isSuccess === false) return;
     }
 
     handleCancel();
@@ -96,7 +82,6 @@ export default function TaskForm({
       className="flex flex-col gap-4"
       onSubmit={handleSubmit(handleFormSubmit)}
     >
-      {/* Trường nhập tiêu đề công việc */}
       <div className="flex flex-col">
         <label
           htmlFor="task-title"
@@ -108,10 +93,9 @@ export default function TaskForm({
           id="task-title"
           type="text"
           className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
-          placeholder="Enter Title Job..."
+          placeholder="Enter task title..."
           {...register("title")}
         />
-        {/* Hiển thị thông báo lỗi validate của trường Title */}
         {errors.title && (
           <p className="m-0 mt-1 text-xs text-[#ef4444]">
             {errors.title.message || errors.title}
@@ -119,22 +103,20 @@ export default function TaskForm({
         )}
       </div>
 
-      {/* Trường nhập mô tả chi tiết công việc */}
       <div className="flex flex-col">
         <label
           htmlFor="task-description"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Describe <span className="text-[#ef4444]">*</span>
+          Description <span className="text-[#ef4444]">*</span>
         </label>
         <textarea
           id="task-description"
           rows="4"
           className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none resize-y focus:border-[#2563eb]"
-          placeholder="Enter Describe Job..."
+          placeholder="Enter task description..."
           {...register("description")}
         />
-        {/* Hiển thị thông báo lỗi validate của trường Description */}
         {errors.description && (
           <p className="m-0 mt-1 text-xs text-[#ef4444]">
             {errors.description.message || errors.description}
@@ -142,7 +124,6 @@ export default function TaskForm({
         )}
       </div>
 
-      {/* Chọn trạng thái/nhóm của công việc */}
       <div className="flex flex-col">
         <label
           htmlFor="task-status"
@@ -163,13 +144,12 @@ export default function TaskForm({
         </select>
       </div>
 
-      {/* Các nút hành động Cancel / Save */}
       <div className="flex justify-end gap-2.5 border-t border-[#f1f5f9] pt-4">
         <Button variant="cancel" onClick={handleCancel}>
           Cancel
         </Button>
         <Button variant="save" type="submit">
-          {isEditMode ? "Submit" : "Save"}
+          {isEditMode ? "Save Changes" : "Create Task"}
         </Button>
       </div>
     </form>
