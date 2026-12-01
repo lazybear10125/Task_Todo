@@ -1,41 +1,34 @@
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import TaskItem from "./task_item";
 
-export default function TaskList({
+const TaskList = ({
   tasks = [],
   allGroups = [],
   onStatusChange,
   onDeleteTask,
   onEditTask,
-}) {
-  const isEmpty = !tasks || tasks.length === 0;
-  const taskIds = tasks.map((task) => task.id);
+}) => {
+  const isEmpty = tasks.length === 0;
 
   return (
-    <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
-      <div className="flex flex-col gap-4 mt-3.5 min-h-20 w-full min-w-0 flex-1">
-        {isEmpty ? (
-          <div className="text-center text-[#94a3b8] text-[13px] py-6 px-2 border border-dashed border-[#cbd5e1] rounded-lg">
-            No tasks yet
-          </div>
-        ) : (
-          tasks.map(function (task) {
-            return (
-              <TaskItem
-                key={task.id}
-                task={task}
-                allGroups={allGroups}
-                onStatusChange={onStatusChange}
-                onDeleteTask={onDeleteTask}
-                onEditTask={onEditTask}
-              />
-            );
-          })
-        )}
-      </div>
-    </SortableContext>
+    <div className="flex flex-col gap-4 mt-3.5 min-h-20 w-full min-w-0 flex-1">
+      {isEmpty ? (
+        <div className="text-center text-[#94a3b8] text-[13px] py-6 px-2 border border-dashed border-[#cbd5e1] rounded-lg">
+          No tasks yet
+        </div>
+      ) : (
+        tasks.map((task) => (
+          <TaskItem
+            key={task.id}
+            task={task}
+            allGroups={allGroups}
+            onStatusChange={onStatusChange}
+            onDeleteTask={onDeleteTask}
+            onEditTask={onEditTask}
+          />
+        ))
+      )}
+    </div>
   );
-}
+};
+
+export default TaskList;

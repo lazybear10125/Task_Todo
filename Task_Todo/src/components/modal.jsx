@@ -1,4 +1,4 @@
-export default function Modal({ isOpen, onClose, title, children }) {
+const Modal = ({ isOpen, onClose, title, children }) => {
   if (!isOpen) {
     return null;
   }
@@ -9,7 +9,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
     >
       <div
         className="bg-white rounded-xl w-full max-w-110 p-6 shadow-[0_10px_25px_rgba(0,0,0,0.15)] flex flex-col gap-4"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="flex justify-between items-center border-b border-[#f1f5f9] pb-3">
           <h2 className="m-0 text-[18px] font-bold text-[#0f172a]">{title}</h2>
@@ -26,4 +26,6 @@ export default function Modal({ isOpen, onClose, title, children }) {
       </div>
     </div>
   );
-}
+};
+
+export default Modal;

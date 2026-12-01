@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import Button from "../button/button";
 
-export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
+const GroupMenu = ({ group, onAddTask, onDeleteGroup }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -9,18 +9,18 @@ export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
     setIsOpen(false);
   };
 
-  const handleToggle = (e) => {
-    e.stopPropagation();
-    setIsOpen((prev) => !prev);
+  const handleToggle = (event) => {
+    event.stopPropagation();
+    setIsOpen((prevIsOpen) => !prevIsOpen);
   };
 
   useEffect(() => {
     if (!isOpen) return;
 
-    function handleClickOutside(event) {
+    const handleClickOutside = (event) => {
       if (!menuRef.current || menuRef.current.contains(event.target)) return;
       setIsOpen(false);
-    }
+    };
 
     document.addEventListener("mousedown", handleClickOutside);
 
@@ -29,22 +29,18 @@ export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
     };
   }, [isOpen]);
 
-  function handleAddTask() {
+  const handleAddTask = () => {
     onAddTask?.(group.id);
     handleClose();
-  }
+  };
 
-  function handleDeleteGroup() {
+  const handleDeleteGroup = () => {
     onDeleteGroup?.(group.id);
     handleClose();
-  }
+  };
 
   return (
-    <div
-      ref={menuRef}
-      className="relative inline-block"
-      onPointerDown={(e) => e.stopPropagation()}
-    >
+    <div ref={menuRef} className="relative inline-block">
       <button
         type="button"
         title="Group menu"
@@ -64,18 +60,20 @@ export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
 
       {isOpen && (
         <div className="absolute right-0 top-full mt-1.5 z-30 bg-white border border-[#e2e8f0] rounded-lg shadow-lg p-2 flex flex-col gap-1.5 min-w-32.5">
-          <Button
-            variant="add"
-            className="text-xs px-2.5 py-1.5 w-full justify-start"
-            onClick={handleAddTask}
-          >
-            Add Task
-          </Button>
+          {onAddTask && (
+            <Button
+              variant="add"
+              className="text-xs px-2.5 py-1.5 w-full justify-center"
+              onClick={handleAddTask}
+            >
+              Add Task
+            </Button>
+          )}
 
           {onDeleteGroup && (
             <Button
               variant="delete"
-              className="text-xs px-2.5 py-1.5 w-full justify-start"
+              className="text-xs px-2.5 py-1.5 w-full justify-center"
               onClick={handleDeleteGroup}
             >
               Delete Group
@@ -85,4 +83,6 @@ export default function GroupMenu({ group, onAddTask, onDeleteGroup }) {
       )}
     </div>
   );
-}
+};
+
+export default GroupMenu;

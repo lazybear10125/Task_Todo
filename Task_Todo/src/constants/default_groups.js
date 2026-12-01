@@ -29,6 +29,36 @@ export const defaultGroups = [
       { id: 9, title: "Task9", description: "Des task 9", status: 3 },
     ],
   },
+  {
+    id: 4,
+    type: "animal",
+    title: "Animal",
+    tasks: [
+      { id: 10, title: "Task10", description: "Des task 10 ", status: 4 },
+      { id: 11, title: "Task11", description: "Des task 11 ", status: 4 },
+      { id: 12, title: "Task12", description: "Des task 12 ", status: 4 },
+    ],
+  },
+  {
+    id: 5,
+    type: "zoo",
+    title: "Zoo",
+    tasks: [
+      { id: 13, title: "Task13", description: "Des task 7", status: 5 },
+      { id: 14, title: "Task14", description: "Des task 8", status: 5 },
+      { id: 15, title: "Task15", description: "Des task 9", status: 5 },
+    ],
+  },
+  {
+    id: 6,
+    type: "name",
+    title: "Name",
+    tasks: [
+      { id: 16, title: "Task16", description: "Des task 7", status: 6 },
+      { id: 17, title: "Task17", description: "Des task 8", status: 6 },
+      { id: 18, title: "Task18", description: "Des task 9", status: 6 },
+    ],
+  },
 ];
 
 export default defaultGroups;

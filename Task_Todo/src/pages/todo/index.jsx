@@ -1,7 +1,8 @@
 import { Header, GroupList, Modal, TaskForm } from "../../components/index";
+import { useHeaderLogic } from "../../components/header/useHeaderLogic";
 import { useTodo } from "./useTodoLogic";
 
-export default function TodoPage() {
+const TodoPage = () => {
   const {
     groups,
     showTaskModal,
@@ -17,17 +18,37 @@ export default function TodoPage() {
     handleDeleteTask,
   } = useTodo();
 
+  const {
+    groupTitle,
+    setGroupTitle,
+    filteredGroups,
+    isMenuOpen,
+    handleOpenMenu,
+    handleCloseMenu,
+    handleAddGroupSubmit,
+    handleSearchGroup,
+  } = useHeaderLogic({
+    groups,
+    onAddGroup: handleAddGroup,
+  });
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f5f9]">
       <Header
-        onAddGroup={handleAddGroup}
-        onDeleteGroup={handleDeleteGroup}
+        groupTitle={groupTitle}
+        onGroupTitleChange={setGroupTitle}
+        isMenuOpen={isMenuOpen}
+        onOpenMenu={handleOpenMenu}
+        onCloseMenu={handleCloseMenu}
+        onAddGroupSubmit={handleAddGroupSubmit}
+        onSearchGroup={handleSearchGroup}
         onOpenAddTask={handleOpenAddTaskModal}
       />
 
       <main className="flex-1 flex overflow-y-auto overflow-x-hidden">
         <GroupList
-          groups={groups}
+          groups={filteredGroups}
+          allGroups={groups}
           onStatusChange={handleChangeStatus}
           onAddTask={handleOpenAddTaskModal}
           onDeleteGroup={handleDeleteGroup}
@@ -42,15 +63,15 @@ export default function TodoPage() {
         title={editTask ? "Edit Task" : "Add Task"}
       >
         <TaskForm
-          key={editTask ? editTask.id : defaultStatus}
           groups={groups}
           defaultStatus={defaultStatus}
           taskToEdit={editTask}
-          isEditMode={Boolean(editTask)}
           onClose={handleCloseTaskModal}
           onSaveTask={handleSaveTask}
         />
       </Modal>
     </div>
   );
-}
+};
+
+export default TodoPage;

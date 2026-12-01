@@ -1,36 +1,37 @@
 import { useState } from "react";
 import defaultGroups from "../../constants/default_groups";
 
-const normalizeText = (name) => (name || "").trim().toLowerCase();
+const normalizeText = (text) => (text || "").trim().toLowerCase();
 
 export const useTodo = () => {
   const [groups, setGroups] = useState(defaultGroups);
-  console.log("🚀 ~ useTodo ~ groups:", groups);
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [defaultStatus, setDefaultStatus] = useState(1);
   const [editTask, setEditTask] = useState(null);
 
-  const isGroupTitleExists = (title) => {
-    return groups.some((g) => normalizeText(g.title) === normalizeText(title));
+  const isDuplicateGroup = (title) => {
+    const normalizedTitle = normalizeText(title);
+    return groups.some((group) => normalizeText(group.title) === normalizedTitle);
   };
 
-  const isTaskTitleExists = (title, currentTaskId = null) => {
-    return groups.some((g) =>
-      (g.tasks || []).some(
-        (t) =>
-          String(t.id) !== String(currentTaskId) &&
-          normalizeText(t.title) === normalizeText(title),
+  const isDuplicateTask = (title, currentTaskId = null) => {
+    const normalizedTitle = normalizeText(title);
+    return groups.some((group) =>
+      (group.tasks || []).some(
+        (task) =>
+          String(task.id) !== String(currentTaskId) &&
+          normalizeText(task.title) === normalizedTitle,
       ),
     );
   };
 
   const handleOpenAddTaskModal = (status) => {
     setEditTask(null);
-    const validStatus =
+    const selectedStatus =
       typeof status === "string" || typeof status === "number"
         ? status
-        : groups[0]?.id || 1;
-    setDefaultStatus(validStatus);
+        : groups[0]?.id ?? 1;
+    setDefaultStatus(selectedStatus);
     setShowTaskModal(true);
   };
 
@@ -41,133 +42,197 @@ export const useTodo = () => {
 
   const handleOpenEditTaskModal = (task) => {
     setEditTask(task);
-    setDefaultStatus(task.status || 1);
+    setDefaultStatus(task.status ?? groups[0]?.id ?? 1);
     setShowTaskModal(true);
   };
 
   const handleAddTask = (newTask) => {
-    if (isTaskTitleExists(newTask.title)) {
+    if (groups.length === 0) {
+      alert("Please create a group first");
+      return false;
+    }
+
+    if (isDuplicateTask(newTask.title)) {
       alert("This task title already exists");
       return false;
     }
 
-    const status = newTask.status ?? groups[0]?.id;
+    const requestedStatus = newTask.status ?? groups[0]?.id;
+    const targetGroup = groups.find(
+      (group) => String(group.id) === String(requestedStatus),
+    );
+    if (!targetGroup) {
+      alert("Selected group does not exist");
+      return false;
+    }
+
     const newTaskItem = {
       ...newTask,
       id: newTask.id || Date.now(),
-      status: status,
+      title: newTask.title.trim(),
+      description: (newTask.description || "").trim(),
+      status: targetGroup.id,
     };
 
-    setGroups((prev) =>
-      prev.map((g) =>
-        String(g.id) === String(status)
-          ? { ...g, tasks: [...(g.tasks || []), newTaskItem] }
-          : g,
-      ),
+    setGroups((prevGroups) =>
+      prevGroups.map((group) => {
+        if (String(group.id) !== String(targetGroup.id)) return group;
+        return {
+          ...group,
+          tasks: [...(group.tasks || []), newTaskItem],
+        };
+      }),
     );
     return true;
   };
 
   const handleUpdateTask = (updatedTask) => {
-    if (isTaskTitleExists(updatedTask.title, updatedTask.id)) {
+    if (isDuplicateTask(updatedTask.title, updatedTask.id)) {
       alert("This task title already exists");
       return false;
     }
 
-    const newStatus = updatedTask.status;
+    const targetGroup = groups.find(
+      (group) => String(group.id) === String(updatedTask.status),
+    );
+    if (!targetGroup) {
+      alert("Selected group does not exist");
+      return false;
+    }
+
     const taskToUpdate = {
       ...updatedTask,
       title: updatedTask.title.trim(),
-      status: newStatus,
+      description: (updatedTask.description || "").trim(),
+      status: targetGroup.id,
     };
 
-    setGroups((prev) =>
-      prev.map((g) => {
-        const otherTasks = (g.tasks || []).filter(
-          (t) => String(t.id) !== String(taskToUpdate.id),
+    setGroups((prevGroups) =>
+      prevGroups.map((group) => {
+        const tasks = group.tasks || [];
+        const isTargetGroup = String(group.id) === String(targetGroup.id);
+        const hasTask = tasks.some(
+          (task) => String(task.id) === String(taskToUpdate.id),
         );
-        return String(g.id) === String(newStatus)
-          ? { ...g, tasks: [...otherTasks, taskToUpdate] }
-          : { ...g, tasks: otherTasks };
+
+        if (isTargetGroup && hasTask) {
+          return {
+            ...group,
+            tasks: tasks.map((task) =>
+              String(task.id) === String(taskToUpdate.id) ? taskToUpdate : task,
+            ),
+          };
+        }
+
+        const otherTasks = tasks.filter(
+          (task) => String(task.id) !== String(taskToUpdate.id),
+        );
+
+        if (isTargetGroup) {
+          return {
+            ...group,
+            tasks: [...otherTasks, taskToUpdate],
+          };
+        }
+
+        return {
+          ...group,
+          tasks: otherTasks,
+        };
       }),
     );
     return true;
   };
 
   const handleChangeStatus = (taskId, newStatus) => {
-    setGroups((prev) => {
-      let movedTask = null;
-
-      const updatedGroups = prev.map((group) => ({
-        ...group,
-        tasks: (group.tasks || []).filter((t) => {
-          if (String(t.id) === String(taskId)) {
-            movedTask = { ...t, status: newStatus };
-            return false;
-          }
-          return true;
-        }),
-      }));
-
-      if (!movedTask) return prev;
-
-      return updatedGroups.map((group) =>
-        String(group.id) === String(newStatus)
-          ? { ...group, tasks: [...group.tasks, movedTask] }
-          : group,
+    setGroups((prevGroups) => {
+      const targetGroup = prevGroups.find(
+        (group) => String(group.id) === String(newStatus),
       );
+      if (!targetGroup) return prevGroups;
+
+      let movedTask = null;
+      for (const group of prevGroups) {
+        const foundTask = (group.tasks || []).find(
+          (task) => String(task.id) === String(taskId),
+        );
+        if (foundTask) {
+          movedTask = foundTask;
+          break;
+        }
+      }
+
+      if (!movedTask || String(movedTask.status) === String(targetGroup.id)) {
+        return prevGroups;
+      }
+
+      return prevGroups.map((group) => {
+        const remainingTasks = (group.tasks || []).filter(
+          (task) => String(task.id) !== String(taskId),
+        );
+
+        if (String(group.id) === String(targetGroup.id)) {
+          return {
+            ...group,
+            tasks: [...remainingTasks, { ...movedTask, status: targetGroup.id }],
+          };
+        }
+
+        return {
+          ...group,
+          tasks: remainingTasks,
+        };
+      });
     });
   };
 
   const handleDeleteTask = (taskId) => {
-    setGroups((prev) =>
-      prev.map((g) => ({
-        ...g,
-        tasks: (g.tasks || []).filter((t) => String(t.id) !== String(taskId)),
+    setGroups((prevGroups) =>
+      prevGroups.map((group) => ({
+        ...group,
+        tasks: (group.tasks || []).filter(
+          (task) => String(task.id) !== String(taskId),
+        ),
       })),
     );
   };
 
-  const handleDeleteGroup = (groupIdOrTitle = "") => {
-    const clean = String(groupIdOrTitle || "")
-      .trim()
-      .toLowerCase();
-    setGroups((prev) => {
-      if (!clean) return prev.slice(0, -1);
-      return prev.filter(
-        (g) => String(g.id) !== clean && g.title.toLowerCase() !== clean,
-      );
-    });
+  const handleDeleteGroup = (groupId) => {
+    if (groupId == null || groupId === "") return;
+
+    setGroups((prevGroups) =>
+      prevGroups.filter((group) => String(group.id) !== String(groupId)),
+    );
   };
 
   const handleAddGroup = (title = "") => {
-    const cleanTitle = title.trim();
-    if (!cleanTitle) {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
       alert("Please enter group name");
       return false;
     }
 
-    if (isGroupTitleExists(cleanTitle)) {
+    if (isDuplicateGroup(trimmedTitle)) {
       alert("This group name already exists");
       return false;
     }
 
     const newGroup = {
       id: Date.now(),
-      type: cleanTitle.toLowerCase().replace(/\s+/g, "-"),
-      title: cleanTitle,
+      type: trimmedTitle.toLowerCase().replace(/\s+/g, "-"),
+      title: trimmedTitle,
       tasks: [],
     };
 
-    setGroups((prev) => [...prev, newGroup]);
+    setGroups((prevGroups) => [...prevGroups, newGroup]);
     return true;
   };
 
-  const handleSaveTask = (taskData) => {
-    if (taskData.id) {
-      return handleUpdateTask(taskData);
+  const handleSaveTask = (taskValues) => {
+    if (taskValues.id) {
+      return handleUpdateTask(taskValues);
     }
-    return handleAddTask(taskData);
+    return handleAddTask(taskValues);
   };
 
   return {

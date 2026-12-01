@@ -1,17 +1,22 @@
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { taskSchema } from "../../../schema/taskSchema";
+import { taskSchema } from "../../../schema/task_schema";
 import Button from "../../button/button";
-// task-form
-export default function TaskForm({
+
+const TaskForm = ({
   groups = [],
   defaultStatus,
   taskToEdit = null,
-  isEditMode = false,
   onClose,
   onSaveTask,
-}) {
+}) => {
+  const isEditMode = Boolean(taskToEdit);
+  const initialValues = {
+    title: taskToEdit?.title || "",
+    description: taskToEdit?.description || "",
+    status: String(taskToEdit?.status ?? defaultStatus ?? groups[0]?.id ?? 1),
+  };
+
   const {
     register,
     handleSubmit,
@@ -19,63 +24,36 @@ export default function TaskForm({
     formState: { errors },
   } = useForm({
     resolver: zodResolver(taskSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      status: 1,
-    },
+    defaultValues: initialValues,
   });
 
-  useEffect(() => {
-    reset({
-      title: taskToEdit?.title || "",
-      description: taskToEdit?.description || "",
-      status:
-        taskToEdit?.status ??
-        defaultStatus ??
-        groups[0]?.id ??
-        1,
-    });
-  }, [taskToEdit, defaultStatus, groups, reset]);
+  const handleCancel = () => {
+    reset(initialValues);
+    onClose?.();
+  };
 
-  function handleCancel() {
-    reset({
-      title: taskToEdit?.title || "",
-      description: taskToEdit?.description || "",
-      status:
-        taskToEdit?.status ??
-        defaultStatus ??
-        groups[0]?.id ??
-        1,
-    });
-    if (!onClose) return;
-    onClose();
-  }
-
-  function handleFormSubmit(data) {
-    const taskData = {
-      title: data.title.trim(),
-      description: data.description.trim(),
-      status: data.status,
+  const handleFormSubmit = (formValues) => {
+    const taskPayload = {
+      title: formValues.title,
+      description: formValues.description,
+      status: formValues.status,
     };
 
     if (onSaveTask) {
-      // Gọi hàm lưu task và nhận kết quả (true: thành công, false: trùng tiêu đề)
-      const isSuccess = onSaveTask(
+      const isSaved = onSaveTask(
         isEditMode
           ? {
               ...taskToEdit,
-              ...taskData,
+              ...taskPayload,
             }
-          : taskData,
+          : taskPayload,
       );
 
-      // Nếu thất bại (trùng lặp task), dừng lại ngay và không đóng form để giữ nguyên dữ liệu vừa nhập
-      if (isSuccess === false) return;
+      if (isSaved === false) return;
     }
 
-    handleCancel();
-  }
+    onClose?.();
+  };
 
   return (
     <form
@@ -98,7 +76,7 @@ export default function TaskForm({
         />
         {errors.title && (
           <p className="m-0 mt-1 text-xs text-[#ef4444]">
-            {errors.title.message || errors.title}
+            {errors.title.message}
           </p>
         )}
       </div>
@@ -119,7 +97,7 @@ export default function TaskForm({
         />
         {errors.description && (
           <p className="m-0 mt-1 text-xs text-[#ef4444]">
-            {errors.description.message || errors.description}
+            {errors.description.message}
           </p>
         )}
       </div>
@@ -154,4 +132,6 @@ export default function TaskForm({
       </div>
     </form>
   );
-}
+};
+
+export default TaskForm;
