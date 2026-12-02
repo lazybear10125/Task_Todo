@@ -1,5 +1,5 @@
-import GroupMenu from "./group_menu";
-import TaskList from "./task/task_list";
+import GroupMenu from "./group-menu";
+import TaskList from "./task/task-list";
 
 const GroupItem = ({
   group,

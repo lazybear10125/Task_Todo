@@ -1,4 +1,4 @@
-import GroupItem from "./group_item";
+import GroupItem from "./group-item";
 
 const GroupList = ({
   groups = [],

@@ -1,1 +1,1 @@
-export { default as MenuProp } from "./menu_prop";
+export { default as MenuProp } from "./menu-prop";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import defaultGroups from "../../constants/default_groups";
+import defaultGroups from "../../constants/default-groups";
 
 const normalizeText = (text) => (text || "").trim().toLowerCase();
 
@@ -11,7 +11,9 @@ export const useTodo = () => {
 
   const isDuplicateGroup = (title) => {
     const normalizedTitle = normalizeText(title);
-    return groups.some((group) => normalizeText(group.title) === normalizedTitle);
+    return groups.some(
+      (group) => normalizeText(group.title) === normalizedTitle,
+    );
   };
 
   const isDuplicateTask = (title, currentTaskId = null) => {
@@ -30,7 +32,7 @@ export const useTodo = () => {
     const selectedStatus =
       typeof status === "string" || typeof status === "number"
         ? status
-        : groups[0]?.id ?? 1;
+        : (groups[0]?.id ?? 1);
     setDefaultStatus(selectedStatus);
     setShowTaskModal(true);
   };
@@ -174,7 +176,10 @@ export const useTodo = () => {
         if (String(group.id) === String(targetGroup.id)) {
           return {
             ...group,
-            tasks: [...remainingTasks, { ...movedTask, status: targetGroup.id }],
+            tasks: [
+              ...remainingTasks,
+              { ...movedTask, status: targetGroup.id },
+            ],
           };
         }
 

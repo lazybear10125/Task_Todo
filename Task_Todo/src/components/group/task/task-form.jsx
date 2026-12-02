@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { taskSchema } from "../../../schema/task_schema";
+import { taskSchema } from "../../../schema/task-schema";
 import Button from "../../button/button";
 
 const TaskForm = ({
