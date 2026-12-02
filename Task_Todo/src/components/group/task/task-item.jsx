@@ -30,28 +30,28 @@ const TaskItem = ({
         <h4 className="m-0 min-w-0 flex-1 text-sm font-semibold text-[#0f172a] wrap-anywhere">
           {task.title}
         </h4>
-        {(onEditTask || onDeleteTask) && (
-          <div className="flex gap-1.5 shrink-0">
-            {onEditTask && (
-              <Button
-                variant="edit"
-                className="text-xs px-2.5 py-1 rounded-md hover:underline"
-                onClick={handleEdit}
-              >
-                Edit
-              </Button>
-            )}
-            {onDeleteTask && (
-              <Button
-                variant="delete"
-                className="text-xs px-2.5 py-1 rounded-md bg-[#eff6ff] text-[#ff0c30] border-0 hover:underline"
-                onClick={handleDelete}
-              >
-                Delete
-              </Button>
-            )}
-          </div>
-        )}
+        {/* {(onEditTask || onDeleteTask) && ( */}
+        <div className="flex gap-1.5 shrink-0">
+          {onEditTask && (
+            <Button
+              variant="edit"
+              className="text-xs px-2.5 py-1 rounded-md hover:underline"
+              onClick={handleEdit}
+            >
+              Edit
+            </Button>
+          )}
+          {onDeleteTask && (
+            <Button
+              variant="delete"
+              className="text-xs px-2.5 py-1 rounded-md bg-[#eff6ff] text-[#ff0c30] border-0 hover:underline"
+              onClick={handleDelete}
+            >
+              Delete
+            </Button>
+          )}
+        </div>
+        {/* )} */}
       </div>
 
       {task.description && (

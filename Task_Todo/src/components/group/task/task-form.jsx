@@ -51,8 +51,6 @@ const TaskForm = ({
 
       if (isSaved === false) return;
     }
-
-    onClose?.();
   };
 
   return (
