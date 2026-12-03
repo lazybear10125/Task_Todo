@@ -67,6 +67,7 @@ const TaskForm = ({
     <form
       className="flex flex-col gap-4"
       onSubmit={handleSubmit(handleFormSubmit)}
+      autoComplete="off"
     >
       <div className="flex flex-col">
         <label
@@ -82,6 +83,7 @@ const TaskForm = ({
           className={`border rounded-lg px-3 py-2 text-sm outline-none ${getFieldBorderClass(errors.title)}`}
           placeholder="Enter task title..."
           {...register("title")}
+          autoComplete="off"
         />
         {errors.title && (
           <p className="m-0 mt-1 text-xs text-[#ef4444]">

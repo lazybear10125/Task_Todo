@@ -11,6 +11,7 @@ import {
 
 export const useTodo = () => {
   const [groups, setGroups] = useState(defaultGroups);
+  console.log("🚀 ~ useTodo ~ groups:", groups);
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [defaultStatus, setDefaultStatus] = useState(1);
   const [editTask, setEditTask] = useState(null);
@@ -98,7 +99,8 @@ export const useTodo = () => {
         };
       }),
     );
-    return true;
+    handleCloseTaskModal();
+    return;
   };
 
   const handleUpdateTask = (updatedTask) => {
