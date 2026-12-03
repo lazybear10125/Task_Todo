@@ -1,7 +1,6 @@
 const Modal = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) {
-    return null;
-  }
+  if (!isOpen) return null;
+
   return (
     <div
       className="fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-50"

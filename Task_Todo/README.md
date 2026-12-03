@@ -107,3 +107,13 @@ src/
 -- App.jsx
 -- index.css
 -- main.jsx
+
+-- validate text input field
+
+- khi khong nhap gi
+  - Add group bao sweetalert info
+- khi nhap ten moi
+  - bao succes
+- khi nhap ten trung
+  - Add group bao sweetalert error
+- ## khi nhap qua 20 ki tu

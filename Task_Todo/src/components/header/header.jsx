@@ -1,9 +1,12 @@
+import { motion } from "motion/react";
+
+import useScrollHeader from "../../hooks/useScrollHeader";
 import Button from "../button/button";
 import { MenuProp } from "./menu";
 
 const Header = ({
-  groupTitle,
-  onGroupTitleChange,
+  register,
+  groupTitleError,
   isMenuOpen,
   onOpenMenu,
   onCloseMenu,
@@ -11,9 +14,22 @@ const Header = ({
   onSearchGroup,
   onOpenAddTask,
 }) => {
+  const hidden = useScrollHeader();
+
   return (
     <>
-      <header className="bg-white border-b border-[#e2e8f0] px-6 py-4 flex justify-between items-center flex-wrap gap-4">
+      <motion.header
+        initial={false}
+        animate={{
+          y: hidden ? "-100%" : "0%",
+          opacity: hidden ? 0 : 1,
+        }}
+        transition={{
+          duration: 0.3,
+          ease: "easeInOut",
+        }}
+        className="fixed top-0 left-0 w-full z-50 bg-white border-b border-[#e2e8f0] px-6 py-4 flex justify-between items-center flex-wrap gap-4"
+      >
         <div className="flex items-center gap-3">
           <Button
             type="button"
@@ -29,6 +45,7 @@ const Header = ({
               <path d="M64 160C64 142.3 78.3 128 96 128L480 128C497.7 128 512 142.3 512 160C512 177.7 497.7 192 480 192L96 192C78.3 192 64 177.7 64 160zM128 320C128 302.3 142.3 288 160 288L544 288C561.7 288 576 302.3 576 320C576 337.7 561.7 352 544 352L160 352C142.3 352 128 337.7 128 320zM512 480C512 497.7 497.7 512 480 512L96 512C78.3 512 64 497.7 64 480C64 462.3 78.3 448 96 448L480 448C497.7 448 512 462.3 512 480z" />
             </svg>
           </Button>
+
           <h1 className="m-0 text-[20px] font-bold text-[#0f172a]">
             Todo Task
           </h1>
@@ -36,13 +53,25 @@ const Header = ({
 
         <div className="flex items-center gap-3 flex-wrap">
           <form className="flex items-center gap-2" onSubmit={onAddGroupSubmit}>
-            <input
-              type="text"
-              placeholder="Enter group name..."
-              className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none w-45 focus:border-[#2563eb]"
-              value={groupTitle}
-              onChange={(event) => onGroupTitleChange?.(event.target.value)}
-            />
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Enter group name..."
+                aria-invalid={Boolean(groupTitleError)}
+                className={`border rounded-lg px-3 py-2 text-sm outline-none w-45 ${
+                  groupTitleError
+                    ? "border-[#ef4444] focus:border-[#ef4444]"
+                    : "border-[#cbd5e1] focus:border-[#2563eb]"
+                }`}
+                {...register("groupTitle")}
+              />
+              {groupTitleError && (
+                <p className="m-0 absolute top-full left-0 mt-0.5 text-[11px] leading-none text-[#ef4444] whitespace-nowrap">
+                  {groupTitleError}
+                </p>
+              )}
+            </div>
+
             <Button type="submit" variant="add">
               <svg
                 className="w-3.5 h-3.5 fill-current pointer-events-none"
@@ -54,6 +83,7 @@ const Header = ({
               </svg>
               Add Group
             </Button>
+
             <Button type="button" variant="search" onClick={onSearchGroup}>
               <svg
                 className="w-3.5 h-3.5 fill-current pointer-events-none"
@@ -61,7 +91,7 @@ const Header = ({
                 xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z" />
+                <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z" />
               </svg>
               Search
             </Button>
@@ -84,19 +114,9 @@ const Header = ({
             Add Task
           </Button>
         </div>
-      </header>
+      </motion.header>
 
-      <MenuProp isOpen={isMenuOpen} onClose={onCloseMenu} title="Menu">
-        <Button variant="item_menu">Bear</Button>
-        <Button variant="item_menu">Name</Button>
-        <Button variant="item_menu">Bi</Button>
-        <Button variant="item_menu">Bor</Button>
-        <Button variant="item_menu">Bir</Button>
-        <Button variant="item_menu">Zoo</Button>
-        <Button variant="item_menu">How</Button>
-        <Button variant="item_menu">Are</Button>
-        <Button variant="item_menu">You</Button>
-      </MenuProp>
+      <MenuProp isOpen={isMenuOpen} onClose={onCloseMenu} title="Menu" />
     </>
   );
 };

@@ -13,10 +13,8 @@ const GroupItem = ({
   return (
     <div className="bg-[#f8fafc] w-full min-w-0 border border-[#e2e8f0] rounded-xl p-4 flex flex-col">
       <div className="flex justify-between items-center pb-3">
-        <div className="flex items-center gap-2">
-          <h3 className="m-0 text-base font-bold text-[#1e293b]">
-            {group.title}
-          </h3>
+        <div className="flex items-center gap-2 m-0 text-base font-bold text-[#1e293b]">
+          {group.title}
         </div>
 
         <GroupMenu

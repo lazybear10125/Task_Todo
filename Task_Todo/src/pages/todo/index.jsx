@@ -1,4 +1,4 @@
-import { Header, GroupList, Modal, TaskForm } from "../../components/index";
+import { GroupList, Header, Modal, TaskForm } from "../../components";
 import { useHeaderLogic } from "../../components/header/useHeaderLogic";
 import { useTodo } from "./useTodoLogic";
 
@@ -19,10 +19,11 @@ const TodoPage = () => {
   } = useTodo();
 
   const {
-    groupTitle,
-    setGroupTitle,
+    register,
+    groupTitleError,
     filteredGroups,
     isMenuOpen,
+    isGroupNotFound,
     handleOpenMenu,
     handleCloseMenu,
     handleAddGroupSubmit,
@@ -35,8 +36,8 @@ const TodoPage = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f5f9]">
       <Header
-        groupTitle={groupTitle}
-        onGroupTitleChange={setGroupTitle}
+        register={register}
+        groupTitleError={groupTitleError}
         isMenuOpen={isMenuOpen}
         onOpenMenu={handleOpenMenu}
         onCloseMenu={handleCloseMenu}
@@ -45,7 +46,12 @@ const TodoPage = () => {
         onOpenAddTask={handleOpenAddTaskModal}
       />
 
-      <main className="flex-1 flex overflow-y-auto overflow-x-hidden">
+      <main className="flex-1 flex overflow-y-auto overflow-x-hidden pt-20">
+        {isGroupNotFound && (
+          <p className="text-center text-dark-500 mt-6 w-full">
+            Not find GroupName fit!
+          </p>
+        )}
         <GroupList
           groups={filteredGroups}
           allGroups={groups}

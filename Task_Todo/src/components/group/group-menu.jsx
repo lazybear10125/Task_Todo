@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import Button from "../button/button";
 
 const GroupMenu = ({ group, onAddTask, onDeleteGroup }) => {

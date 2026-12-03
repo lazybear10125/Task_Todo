@@ -1,13 +1,26 @@
 import { useEffect } from "react";
 
+import Button from "../../button/button";
+
+const MENU_ITEMS = [
+  "Bear",
+  "Name",
+  "Bi",
+  "Bor",
+  "Bir",
+  "Zoo",
+  "How",
+  "Are",
+  "You",
+];
+
 const MenuProp = ({ isOpen, onClose, title = "Menu", children }) => {
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose?.();
-      }
+      if (event.key !== "Escape") return;
+      onClose?.();
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -38,7 +51,12 @@ const MenuProp = ({ isOpen, onClose, title = "Menu", children }) => {
         </div>
 
         <div className="flex-1 overflow-y-auto flex flex-col gap-2">
-          {children}
+          {children ??
+            MENU_ITEMS.map((item) => (
+              <Button key={item} variant="item_menu">
+                {item}
+              </Button>
+            ))}
         </div>
       </aside>
     </div>

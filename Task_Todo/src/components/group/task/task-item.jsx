@@ -30,7 +30,6 @@ const TaskItem = ({
         <h4 className="m-0 min-w-0 flex-1 text-sm font-semibold text-[#0f172a] wrap-anywhere">
           {task.title}
         </h4>
-        {/* {(onEditTask || onDeleteTask) && ( */}
         <div className="flex gap-1.5 shrink-0">
           {onEditTask && (
             <Button
@@ -51,7 +50,6 @@ const TaskItem = ({
             </Button>
           )}
         </div>
-        {/* )} */}
       </div>
 
       {task.description && (

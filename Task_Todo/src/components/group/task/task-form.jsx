@@ -1,7 +1,14 @@
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { taskSchema } from "../../../schema/task-schema";
+
+import { createTaskSchema } from "../../../schema";
 import Button from "../../button/button";
+
+const getFieldBorderClass = (hasError) =>
+  hasError
+    ? "border-[#ef4444] focus:border-[#ef4444]"
+    : "border-[#cbd5e1] focus:border-[#2563eb]";
 
 const TaskForm = ({
   groups = [],
@@ -17,13 +24,18 @@ const TaskForm = ({
     status: String(taskToEdit?.status ?? defaultStatus ?? groups[0]?.id ?? 1),
   };
 
+  const schema = useMemo(
+    () => createTaskSchema(groups, taskToEdit?.id),
+    [groups, taskToEdit?.id],
+  );
+
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(taskSchema),
+    resolver: zodResolver(schema),
     defaultValues: initialValues,
   });
 
@@ -33,24 +45,22 @@ const TaskForm = ({
   };
 
   const handleFormSubmit = (formValues) => {
+    if (!onSaveTask) return;
+
     const taskPayload = {
       title: formValues.title,
       description: formValues.description,
       status: formValues.status,
     };
 
-    if (onSaveTask) {
-      const isSaved = onSaveTask(
-        isEditMode
-          ? {
-              ...taskToEdit,
-              ...taskPayload,
-            }
-          : taskPayload,
-      );
-
-      if (isSaved === false) return;
-    }
+    onSaveTask(
+      isEditMode
+        ? {
+            ...taskToEdit,
+            ...taskPayload,
+          }
+        : taskPayload,
+    );
   };
 
   return (
@@ -68,7 +78,8 @@ const TaskForm = ({
         <input
           id="task-title"
           type="text"
-          className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
+          aria-invalid={Boolean(errors.title)}
+          className={`border rounded-lg px-3 py-2 text-sm outline-none ${getFieldBorderClass(errors.title)}`}
           placeholder="Enter task title..."
           {...register("title")}
         />
@@ -89,7 +100,8 @@ const TaskForm = ({
         <textarea
           id="task-description"
           rows="4"
-          className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none resize-y focus:border-[#2563eb]"
+          aria-invalid={Boolean(errors.description)}
+          className={`border rounded-lg px-3 py-2 text-sm outline-none resize-y ${getFieldBorderClass(errors.description)}`}
           placeholder="Enter task description..."
           {...register("description")}
         />

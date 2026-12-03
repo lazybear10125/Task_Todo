@@ -31,7 +31,7 @@ export const showInforAlert = (title, text) => {
   return Swal.fire({
     title,
     text,
-    icon: "infor",
+    icon: "info",
     confirmButtonText: "OK",
   });
 };
