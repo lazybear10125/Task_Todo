@@ -1,15 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { createGroupSchema } from "../../schema";
 import { showErrorAlert, showInforAlert } from "../../sweetalert";
 
 export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
-  const [searchGroup, setSearchGroup] = useState("");
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const [searchGroup, setSearchGroup] = useState(searchParams.get("q") || "");
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const groupSchema = createGroupSchema(groups);
+
+  const location = useLocation();
+
+  const isSearchPage = location.pathname === "/search";
+
+  useEffect(() => {
+    if (isSearchPage) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSearchGroup(searchParams.get("q") || "");
+      return;
+    }
+
+    setSearchGroup("");
+  }, [location.pathname, searchParams, isSearchPage]);
 
   const {
     register,
@@ -64,15 +83,29 @@ export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
 
   const handleSearchGroup = () => {
     clearErrors("groupTitle");
-    setSearchGroup((getValues("groupTitle") || "").trim());
+
+    const keyword = (getValues("groupTitle") || "").trim();
+
+    setSearchGroup(keyword);
+
+    if (keyword) {
+      navigate(`/search?q=${encodeURIComponent(keyword)}`);
+      return;
+    }
+
+    navigate("/home");
   };
 
   const normalizedKeyword = searchGroup.toLowerCase();
-  const filteredGroups = groups.filter((group) =>
-    (group.title || "").toLowerCase().includes(normalizedKeyword),
-  );
+
+  const filteredGroups = isSearchPage
+    ? groups.filter((group) =>
+        group.title.toLowerCase().includes(normalizedKeyword),
+      )
+    : groups;
+
   const isGroupNotFound =
-    normalizedKeyword !== "" && filteredGroups.length === 0;
+    isSearchPage && normalizedKeyword !== "" && filteredGroups.length === 0;
 
   return {
     register,

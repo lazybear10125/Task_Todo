@@ -1,8 +1,10 @@
 import { motion } from "motion/react";
 
 import useScrollHeader from "../../hooks/useScrollHeader";
+// import useHeaderLogic from "./useHeaderLogic";
 import Button from "../button/button";
 import { MenuProp } from "./menu";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Header = ({
   register,
@@ -14,7 +16,15 @@ const Header = ({
   onSearchGroup,
   onOpenAddTask,
 }) => {
+  // console.log("🚀 ~ Header ~ onSearchGroup:", onSearchGroup);
   const hidden = useScrollHeader();
+
+  // const header = useHeaderLogic();
+
+  const navigate = useNavigate();
+
+  const location = useLocation();
+  console.log("🚀 ~ Header ~ location:", location);
 
   return (
     <>
@@ -46,7 +56,18 @@ const Header = ({
             </svg>
           </Button>
 
-          <h1 className="m-0 text-[20px] font-bold text-[#0f172a]">
+          <h1
+            className="m-0 cursor-pointer text-[20px] font-bold text-[#0f172a]"
+            // onClick={() => {
+            //   navigate("/home");
+            //   window.location.reload();
+            // }}
+            onClick={() => {
+              onSearchGroup("");
+              navigate("/home", { replace: true });
+              // console.log("🚀 ~ Header ~ navigate:", navigate);
+            }}
+          >
             Todo Task
           </h1>
         </div>
