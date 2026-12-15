@@ -9,18 +9,28 @@ import {
   showWarningAlert,
 } from "../../sweetalert";
 
+const createInitialGroups = () =>
+  defaultGroups.map((group) => ({
+    ...group,
+    tasks: (group.tasks || []).map((task) => ({ ...task })),
+  }));
+
 export const useTodo = () => {
-  const [groups, setGroups] = useState(defaultGroups);
+  const [groups, setGroups] = useState(createInitialGroups);
   console.log("🚀 ~ useTodo ~ groups:", groups);
   const [showTaskModal, setShowTaskModal] = useState(false);
+  const [showGroupModal, setShowGroupModal] = useState(false);
   const [defaultStatus, setDefaultStatus] = useState(1);
   const [editTask, setEditTask] = useState(null);
+  const [editGroup, setEditGroup] = useState(null);
 
-  const isDuplicateGroup = (title) => {
+  const isDuplicateGroup = (title, currentGroupId = null) => {
     const normalizedTitle = normalizeText(title);
 
     return groups.some(
-      (group) => normalizeText(group.title) === normalizedTitle,
+      (group) =>
+        String(group.id) !== String(currentGroupId) &&
+        normalizeText(group.title) === normalizedTitle,
     );
   };
 
@@ -49,6 +59,22 @@ export const useTodo = () => {
   const handleCloseTaskModal = () => {
     setShowTaskModal(false);
     setEditTask(null);
+  };
+
+  const handleOpenAddGroupModal = () => {
+    setEditGroup(null);
+    setShowGroupModal(true);
+  };
+
+  const handleOpenEditGroupModal = (group) => {
+    if (!group) return;
+    setEditGroup(group);
+    setShowGroupModal(true);
+  };
+
+  const handleCloseGroupModal = () => {
+    setShowGroupModal(false);
+    setEditGroup(null);
   };
 
   const handleOpenEditTaskModal = (task) => {
@@ -100,7 +126,7 @@ export const useTodo = () => {
       }),
     );
     handleCloseTaskModal();
-    return;
+    return true;
   };
 
   const handleUpdateTask = (updatedTask) => {
@@ -130,25 +156,31 @@ export const useTodo = () => {
       prevGroups.map((group) => {
         const tasks = group.tasks || [];
         const isTargetGroup = String(group.id) === String(targetGroup.id);
+        const alreadyInGroup = tasks.some(
+          (task) => String(task.id) === String(taskToUpdate.id),
+        );
+
+        if (isTargetGroup && alreadyInGroup) {
+          return {
+            ...group,
+            tasks: tasks.map((task) =>
+              String(task.id) === String(taskToUpdate.id) ? taskToUpdate : task,
+            ),
+          };
+        }
 
         const otherTasks = tasks.filter(
           (task) => String(task.id) !== String(taskToUpdate.id),
         );
 
-        if (isTargetGroup) {
-          return {
-            ...group,
-            tasks: [...otherTasks, taskToUpdate],
-          };
-        }
-
         return {
           ...group,
-          tasks: otherTasks,
+          tasks: isTargetGroup ? [...otherTasks, taskToUpdate] : otherTasks,
         };
       }),
     );
     handleCloseTaskModal();
+    return true;
   };
 
   const handleChangeStatus = (taskId, newStatus) => {
@@ -231,6 +263,43 @@ export const useTodo = () => {
     return true;
   };
 
+  const handleUpdateGroup = (updatedGroup) => {
+    const trimmedTitle = (updatedGroup?.title || "").trim();
+    if (!trimmedTitle) {
+      showInforAlert("Group name required!", "Please enter a group name!");
+      return false;
+    }
+
+    if (isDuplicateGroup(trimmedTitle, updatedGroup.id)) {
+      showErrorAlert(
+        "Group name already exists",
+        "This group name already exists",
+      );
+      return false;
+    }
+
+    setGroups((prevGroups) =>
+      prevGroups.map((group) =>
+        String(group.id) === String(updatedGroup.id)
+          ? {
+              ...group,
+              title: trimmedTitle,
+              type: trimmedTitle.toLowerCase().replace(/\s+/g, "-"),
+            }
+          : group,
+      ),
+    );
+    showSuccessAlert("Editing group successfully");
+    return true;
+  };
+
+  const handleSaveGroup = (groupValues) => {
+    if (groupValues?.id != null) {
+      return handleUpdateGroup(groupValues);
+    }
+    return handleAddGroup(groupValues?.title || "");
+  };
+
   const handleSaveTask = (taskValues) => {
     if (taskValues.id) {
       return handleUpdateTask(taskValues);
@@ -240,11 +309,18 @@ export const useTodo = () => {
 
   return {
     groups,
+    setGroups,
     showTaskModal,
+    showGroupModal,
     defaultStatus,
     editTask,
+    editGroup,
     handleAddGroup,
+    handleSaveGroup,
     handleDeleteGroup,
+    handleOpenAddGroupModal,
+    handleOpenEditGroupModal,
+    handleCloseGroupModal,
     handleOpenAddTaskModal,
     handleCloseTaskModal,
     handleOpenEditTaskModal,

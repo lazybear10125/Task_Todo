@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import Button from "../button/button";
 
-const GroupMenu = ({ group, onAddTask, onDeleteGroup }) => {
+const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -32,6 +32,11 @@ const GroupMenu = ({ group, onAddTask, onDeleteGroup }) => {
 
   const handleAddTask = () => {
     onAddTask?.(group.id);
+    handleClose();
+  };
+
+  const handleEditGroup = () => {
+    onEditGroup?.(group);
     handleClose();
   };
 
@@ -68,6 +73,16 @@ const GroupMenu = ({ group, onAddTask, onDeleteGroup }) => {
               onClick={handleAddTask}
             >
               Add Task
+            </Button>
+          )}
+
+          {onEditGroup && (
+            <Button
+              variant="edit"
+              className="text-xs px-2.5 py-1.5 w-full justify-center"
+              onClick={handleEditGroup}
+            >
+              Edit Group
             </Button>
           )}
 

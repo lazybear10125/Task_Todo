@@ -1,48 +1,44 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { zodResolver } from "@hookform/resolvers/zod";
 
-import { createGroupSchema } from "../../schema";
-import { showErrorAlert, showInforAlert } from "../../sweetalert";
+import defaultGroups from "../../constants/default-groups";
+import { showSuccessAlert } from "../../sweetalert";
 
-export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
+const cloneDefaultGroups = () =>
+  defaultGroups.map((group) => ({
+    ...group,
+    tasks: (group.tasks || []).map((task) => ({ ...task })),
+  }));
+
+export const useHeaderLogic = ({
+  groups = [],
+  setGroups,
+  onClearSelection,
+} = {}) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-
-  const [searchGroup, setSearchGroup] = useState(searchParams.get("q") || "");
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const groupSchema = createGroupSchema(groups);
-
-  const location = useLocation();
-
   const isSearchPage = location.pathname === "/search";
-
-  useEffect(() => {
-    if (isSearchPage) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSearchGroup(searchParams.get("q") || "");
-      return;
-    }
-
-    setSearchGroup("");
-  }, [location.pathname, searchParams, isSearchPage]);
+  const urlKeyword = isSearchPage ? (searchParams.get("q") || "").trim() : "";
 
   const {
     register,
-    handleSubmit,
     getValues,
-    reset,
+    setValue,
     clearErrors,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(groupSchema),
     defaultValues: {
-      groupTitle: "",
+      groupTitle: urlKeyword,
     },
   });
+
+  useEffect(() => {
+    setValue("groupTitle", urlKeyword);
+  }, [urlKeyword, setValue]);
 
   const handleOpenMenu = () => {
     setIsMenuOpen(true);
@@ -52,41 +48,18 @@ export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
     setIsMenuOpen(false);
   };
 
-  const handleAddGroupSubmit = handleSubmit(
-    ({ groupTitle }) => {
-      if (onAddGroup?.(groupTitle)) {
-        reset({ groupTitle: "" });
-        setSearchGroup("");
-      }
-    },
-    (formErrors) => {
-      const groupError = formErrors.groupTitle;
-
-      if (!groupError) return;
-
-      if (!getValues("groupTitle")?.trim()) {
-        showInforAlert("Group name required!", "Please enter a group name!");
-        return;
-      }
-
-      if (groupError.type === "custom") {
-        showErrorAlert(
-          "Group name already exists",
-          "This group name already exists",
-        );
-        return;
-      }
-
-      showErrorAlert("Invalid group name", groupError.message);
-    },
-  );
-
-  const handleSearchGroup = () => {
+  const handleSearchGroup = (explicitKeyword) => {
     clearErrors("groupTitle");
 
-    const keyword = (getValues("groupTitle") || "").trim();
+    const rawKeyword =
+      typeof explicitKeyword === "string"
+        ? explicitKeyword
+        : getValues("groupTitle") || "";
+    const keyword = rawKeyword.trim();
 
-    setSearchGroup(keyword);
+    if (typeof explicitKeyword === "string") {
+      setValue("groupTitle", keyword);
+    }
 
     if (keyword) {
       navigate(`/search?q=${encodeURIComponent(keyword)}`);
@@ -96,13 +69,30 @@ export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
     navigate("/home");
   };
 
-  const normalizedKeyword = searchGroup.toLowerCase();
+  const handleNavigateHome = () => {
+    clearErrors("groupTitle");
+    setValue("groupTitle", "");
+    onClearSelection?.();
+    navigate("/home");
+  };
 
-  const filteredGroups = isSearchPage
-    ? groups.filter((group) =>
-        group.title.toLowerCase().includes(normalizedKeyword),
-      )
-    : groups;
+  const handleResetGroups = () => {
+    setGroups?.(cloneDefaultGroups());
+    clearErrors("groupTitle");
+    setValue("groupTitle", "");
+    onClearSelection?.();
+    navigate("/home");
+    showSuccessAlert("Reset groups to default");
+  };
+
+  const normalizedKeyword = urlKeyword.toLowerCase();
+
+  const filteredGroups =
+    isSearchPage && normalizedKeyword !== ""
+      ? groups.filter((group) =>
+          (group.title || "").toLowerCase().includes(normalizedKeyword),
+        )
+      : groups;
 
   const isGroupNotFound =
     isSearchPage && normalizedKeyword !== "" && filteredGroups.length === 0;
@@ -111,12 +101,14 @@ export const useHeaderLogic = ({ groups = [], onAddGroup } = {}) => {
     register,
     groupTitleError: errors.groupTitle?.message || "",
     filteredGroups,
+    isSearchPage,
     isMenuOpen,
     isGroupNotFound,
     handleOpenMenu,
     handleCloseMenu,
-    handleAddGroupSubmit,
     handleSearchGroup,
+    handleNavigateHome,
+    handleResetGroups,
   };
 };
 

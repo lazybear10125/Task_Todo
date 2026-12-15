@@ -1,15 +1,29 @@
-import { GroupList, Header, Modal, TaskForm } from "../../components";
+import { useEffect, useState } from "react";
+
+import {
+  GroupForm,
+  GroupList,
+  Header,
+  Modal,
+  TaskForm,
+} from "../../components";
 import { useHeaderLogic } from "../../components/header/useHeaderLogic";
 import { useTodo } from "./useTodoLogic";
 
 const TodoPage = () => {
   const {
     groups,
+    setGroups,
     showTaskModal,
+    showGroupModal,
     defaultStatus,
     editTask,
-    handleAddGroup,
+    editGroup,
+    handleSaveGroup,
     handleDeleteGroup,
+    handleOpenAddGroupModal,
+    handleOpenEditGroupModal,
+    handleCloseGroupModal,
     handleOpenAddTaskModal,
     handleCloseTaskModal,
     handleOpenEditTaskModal,
@@ -18,37 +32,99 @@ const TodoPage = () => {
     handleDeleteTask,
   } = useTodo();
 
+  const [selectedGroupId, setSelectedGroupId] = useState(null);
+  const [pendingScrollGroupId, setPendingScrollGroupId] = useState(null);
+
+  const activeSelectedGroupId = groups.some(
+    (group) => String(group.id) === String(selectedGroupId),
+  )
+    ? selectedGroupId
+    : null;
+
   const {
     register,
     groupTitleError,
     filteredGroups,
+    isSearchPage,
     isMenuOpen,
     isGroupNotFound,
     handleOpenMenu,
     handleCloseMenu,
-    handleAddGroupSubmit,
     handleSearchGroup,
+    handleNavigateHome,
+    handleResetGroups,
   } = useHeaderLogic({
     groups,
-    onAddGroup: handleAddGroup,
+    setGroups,
+    onClearSelection: () => setSelectedGroupId(null),
   });
+
+  useEffect(() => {
+    if (pendingScrollGroupId == null) return;
+
+    const targetVisible = filteredGroups.some(
+      (group) => String(group.id) === String(pendingScrollGroupId),
+    );
+    if (!targetVisible) return;
+
+    const frameId = requestAnimationFrame(() => {
+      const element = document.getElementById(`group-${pendingScrollGroupId}`);
+      if (element) {
+        const headerOffset = 96;
+        const elementTop =
+          element.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({
+          top: Math.max(0, elementTop),
+          behavior: "smooth",
+        });
+      }
+      setPendingScrollGroupId(null);
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [pendingScrollGroupId, filteredGroups]);
+
+  const handleSelectGroupFromMenu = (groupId) => {
+    const targetGroup = groups.find(
+      (group) => String(group.id) === String(groupId),
+    );
+    if (!targetGroup) {
+      setSelectedGroupId(null);
+      return;
+    }
+
+    setSelectedGroupId(targetGroup.id);
+
+    const isVisibleInCurrentView = filteredGroups.some(
+      (group) => String(group.id) === String(targetGroup.id),
+    );
+    if (isSearchPage && !isVisibleInCurrentView) {
+      handleSearchGroup("");
+    }
+
+    setPendingScrollGroupId(targetGroup.id);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f1f5f9]">
       <Header
         register={register}
         groupTitleError={groupTitleError}
+        groups={groups}
+        selectedGroupId={activeSelectedGroupId}
         isMenuOpen={isMenuOpen}
         onOpenMenu={handleOpenMenu}
         onCloseMenu={handleCloseMenu}
-        onAddGroupSubmit={handleAddGroupSubmit}
         onSearchGroup={handleSearchGroup}
+        onNavigateHome={handleNavigateHome}
+        onSelectGroup={handleSelectGroupFromMenu}
+        onResetGroups={handleResetGroups}
         onOpenAddTask={handleOpenAddTaskModal}
       />
 
-      <main className="flex-1 flex overflow-y-auto overflow-x-hidden pt-20">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden pt-32 sm:pt-28 md:pt-20">
         {isGroupNotFound && (
-          <p className="text-center text-dark-500 mt-6 w-full">
+          <p className="text-center text-slate-500 mt-6 w-full">
             Not find GroupName fit!
           </p>
         )}
@@ -57,11 +133,26 @@ const TodoPage = () => {
           allGroups={groups}
           onStatusChange={handleChangeStatus}
           onAddTask={handleOpenAddTaskModal}
+          onEditGroup={handleOpenEditGroupModal}
           onDeleteGroup={handleDeleteGroup}
           onDeleteTask={handleDeleteTask}
           onEditTask={handleOpenEditTaskModal}
+          onOpenAddGroup={handleOpenAddGroupModal}
         />
       </main>
+
+      <Modal
+        isOpen={showGroupModal}
+        onClose={handleCloseGroupModal}
+        title={editGroup ? "Edit Group" : "Add Group"}
+      >
+        <GroupForm
+          groups={groups}
+          groupToEdit={editGroup}
+          onClose={handleCloseGroupModal}
+          onSaveGroup={handleSaveGroup}
+        />
+      </Modal>
 
       <Modal
         isOpen={showTaskModal}

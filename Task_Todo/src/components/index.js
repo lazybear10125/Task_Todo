@@ -1,5 +1,6 @@
 export { default as Button } from "./button/button";
 
+export { default as GroupForm } from "./group/group-form";
 export { default as GroupItem } from "./group/group-item";
 export { default as GroupList } from "./group/group-list";
 export { default as GroupMenu } from "./group/group-menu";

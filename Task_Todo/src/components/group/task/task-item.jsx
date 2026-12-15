@@ -41,11 +41,7 @@ const TaskItem = ({
             </Button>
           )}
           {onDeleteTask && (
-            <Button
-              variant="delete"
-              className="text-xs px-2.5 py-1 rounded-md bg-[#eff6ff] text-[#ff0c30] border-0 hover:underline"
-              onClick={handleDelete}
-            >
+            <Button variant="delete" onClick={handleDelete}>
               Delete
             </Button>
           )}

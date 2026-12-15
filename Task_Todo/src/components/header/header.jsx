@@ -1,30 +1,37 @@
 import { motion } from "motion/react";
 
 import useScrollHeader from "../../hooks/useScrollHeader";
-// import useHeaderLogic from "./useHeaderLogic";
 import Button from "../button/button";
 import { MenuProp } from "./menu";
-import { useLocation, useNavigate } from "react-router-dom";
 
 const Header = ({
   register,
   groupTitleError,
+  groups = [],
+  selectedGroupId = null,
   isMenuOpen,
   onOpenMenu,
   onCloseMenu,
-  onAddGroupSubmit,
   onSearchGroup,
+  onNavigateHome,
+  onSelectGroup,
+  // onResetGroups,
   onOpenAddTask,
 }) => {
-  // console.log("🚀 ~ Header ~ onSearchGroup:", onSearchGroup);
   const hidden = useScrollHeader();
 
-  // const header = useHeaderLogic();
+  const handleTitleClick = () => {
+    if (onNavigateHome) {
+      onNavigateHome();
+      return;
+    }
+    onSearchGroup?.("");
+  };
 
-  const navigate = useNavigate();
-
-  const location = useLocation();
-  console.log("🚀 ~ Header ~ location:", location);
+  const handleSearchFormSubmit = (event) => {
+    event.preventDefault();
+    onSearchGroup?.();
+  };
 
   return (
     <>
@@ -58,28 +65,23 @@ const Header = ({
 
           <h1
             className="m-0 cursor-pointer text-[20px] font-bold text-[#0f172a]"
-            // onClick={() => {
-            //   navigate("/home");
-            //   window.location.reload();
-            // }}
-            onClick={() => {
-              onSearchGroup("");
-              navigate("/home", { replace: true });
-              // console.log("🚀 ~ Header ~ navigate:", navigate);
-            }}
+            onClick={handleTitleClick}
           >
             Todo Task
           </h1>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <form className="flex items-center gap-2" onSubmit={onAddGroupSubmit}>
+          <form
+            className="flex items-center gap-3 flex-wrap"
+            onSubmit={handleSearchFormSubmit}
+          >
             <div className="relative">
               <input
                 type="text"
                 placeholder="Enter group name..."
                 aria-invalid={Boolean(groupTitleError)}
-                className={`border rounded-lg px-3 py-2 text-sm outline-none w-45 ${
+                className={`border rounded-lg px-3 py-2 text-sm outline-none w-50 ${
                   groupTitleError
                     ? "border-[#ef4444] focus:border-[#ef4444]"
                     : "border-[#cbd5e1] focus:border-[#2563eb]"
@@ -93,29 +95,19 @@ const Header = ({
               )}
             </div>
 
-            <Button type="submit" variant="add">
-              <svg
-                className="w-3.5 h-3.5 fill-current pointer-events-none"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 640 640"
-                aria-hidden="true"
-              >
-                <path d="M576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 160C64 124.7 92.7 96 128 96L266.7 96C280.5 96 294 100.5 305.1 108.8L343.5 137.6C349 141.8 355.8 144 362.7 144L512 144C547.3 144 576 172.7 576 208L576 448zM320 224C306.7 224 296 234.7 296 248L296 296L248 296C234.7 296 224 306.7 224 320C224 333.3 234.7 344 248 344L296 344L296 392C296 405.3 306.7 416 320 416C333.3 416 344 405.3 344 392L344 344L392 344C405.3 344 416 333.3 416 320C416 306.7 405.3 296 392 296L344 296L344 248C344 234.7 333.3 224 320 224z" />
-              </svg>
-              Add Group
-            </Button>
-
-            <Button type="button" variant="search" onClick={onSearchGroup}>
-              <svg
-                className="w-3.5 h-3.5 fill-current pointer-events-none"
-                viewBox="0 0 512 512"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z" />
-              </svg>
-              Search
-            </Button>
+            <div className="flex justify-between ml-auto">
+              <Button className="flex" type="submit" variant="search">
+                <svg
+                  className="w-4 h-3.5 fill-current pointer-events-none"
+                  viewBox="0 0 512 512"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z" />
+                </svg>
+                Search
+              </Button>
+            </div>
           </form>
 
           <Button
@@ -125,7 +117,7 @@ const Header = ({
             onClick={() => onOpenAddTask?.()}
           >
             <svg
-              className="w-3.5 h-3.5 fill-current pointer-events-none"
+              className="w-3.5 h-3.5 fill-current pointer-events-none "
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 640 640"
               aria-hidden="true"
@@ -137,7 +129,16 @@ const Header = ({
         </div>
       </motion.header>
 
-      <MenuProp isOpen={isMenuOpen} onClose={onCloseMenu} title="Menu" />
+      <MenuProp
+        isOpen={isMenuOpen}
+        onClose={onCloseMenu}
+        title="Menu"
+        groups={groups}
+        selectedGroupId={selectedGroupId}
+        onSelectGroup={onSelectGroup}
+        onNavigateHome={onNavigateHome}
+        // onResetGroups={onResetGroups}
+      />
     </>
   );
 };
