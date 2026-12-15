@@ -33,7 +33,7 @@ const GroupList = ({
         variant="add"
         aria-label="Add Group"
         title="Add Group"
-        className="!p-0 w-9 h-9 self-start justify-self-start"
+        className="p-0! w-9 h-9 self-start justify-self-start"
         onClick={() => onOpenAddGroup?.()}
       >
         <svg

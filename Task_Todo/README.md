@@ -78,7 +78,3 @@ task
 - khi nhap ten trung
   - Add group bao sweetalert error
 - ## khi nhap qua 20 ki tu
-
-const backDefaultGroup = useState(defaultGroups)
-
-con
