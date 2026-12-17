@@ -20,7 +20,7 @@ export const useTodo = () => {
   console.log("🚀 ~ useTodo ~ groups:", groups);
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [showGroupModal, setShowGroupModal] = useState(false);
-  const [defaultStatus, setDefaultStatus] = useState(1);
+  const [defaultStatus, setDefaultStatus] = useState("");
   const [editTask, setEditTask] = useState(null);
   const [editGroup, setEditGroup] = useState(null);
 
@@ -49,9 +49,7 @@ export const useTodo = () => {
   const handleOpenAddTaskModal = (status) => {
     setEditTask(null);
     const selectedStatus =
-      typeof status === "string" || typeof status === "number"
-        ? status
-        : (groups[0]?.id ?? 1);
+      typeof status === "string" || typeof status === "number" ? status : "";
     setDefaultStatus(selectedStatus);
     setShowTaskModal(true);
   };
@@ -97,7 +95,12 @@ export const useTodo = () => {
       return false;
     }
 
-    const requestedStatus = newTask.status ?? groups[0]?.id;
+    const requestedStatus = newTask.status;
+    if (requestedStatus == null || String(requestedStatus).trim() === "") {
+      showErrorAlert("Status required", "Please choose a status");
+      return false;
+    }
+
     const targetGroup = groups.find(
       (group) => String(group.id) === String(requestedStatus),
     );

@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import useScrollHeader from "../../hooks/useScrollHeader";
 import Button from "../button/button";
@@ -16,6 +17,7 @@ const Header = ({
   onNavigateHome,
   onSelectGroup,
   // onResetGroups,
+  onAddGroup,
   onOpenAddTask,
 }) => {
   const hidden = useScrollHeader();
@@ -45,22 +47,26 @@ const Header = ({
           duration: 0.3,
           ease: "easeInOut",
         }}
-        className="fixed top-0 left-0 w-full z-50 bg-white border-b border-[#e2e8f0] px-6 py-4 flex justify-between items-center flex-wrap gap-4"
+        className={`fixed top-0 z-50 bg-white border-b border-[#e2e8f0] px-6 py-4 flex justify-between items-center flex-wrap gap-4 transition-[left,width] duration-250 ease-in-out ${
+          isMenuOpen
+            ? "left-0 md:left-72 w-full md:w-[calc(100%-18rem)]"
+            : "left-0 w-full"
+        }`}
       >
         <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="menu"
-            onClick={onOpenMenu}
-            aria-label="Open menu"
+            size="icon"
+            onClick={isMenuOpen ? onCloseMenu : onOpenMenu}
+            aria-label={isMenuOpen ? "Thu gọn sidebar" : "Mở rộng sidebar"}
+            title={isMenuOpen ? "Thu gọn sidebar" : "Mở rộng sidebar"}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 640 640"
-              className="w-6 h-6 fill-current text-gray-700"
-            >
-              <path d="M64 160C64 142.3 78.3 128 96 128L480 128C497.7 128 512 142.3 512 160C512 177.7 497.7 192 480 192L96 192C78.3 192 64 177.7 64 160zM128 320C128 302.3 142.3 288 160 288L544 288C561.7 288 576 302.3 576 320C576 337.7 561.7 352 544 352L160 352C142.3 352 128 337.7 128 320zM512 480C512 497.7 497.7 512 480 512L96 512C78.3 512 64 497.7 64 480C64 462.3 78.3 448 96 448L480 448C497.7 448 512 462.3 512 480z" />
-            </svg>
+            {isMenuOpen ? (
+              <PanelLeftClose size={18} />
+            ) : (
+              <PanelLeftOpen size={18} />
+            )}
           </Button>
 
           <h1
@@ -137,6 +143,7 @@ const Header = ({
         selectedGroupId={selectedGroupId}
         onSelectGroup={onSelectGroup}
         onNavigateHome={onNavigateHome}
+        onAddGroup={onAddGroup}
         // onResetGroups={onResetGroups}
       />
     </>

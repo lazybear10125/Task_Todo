@@ -21,7 +21,12 @@ const TaskForm = ({
   const initialValues = {
     title: taskToEdit?.title || "",
     description: taskToEdit?.description || "",
-    status: String(taskToEdit?.status ?? defaultStatus ?? groups[0]?.id ?? 1),
+    status:
+      taskToEdit?.status != null
+        ? String(taskToEdit.status)
+        : defaultStatus != null && String(defaultStatus).trim() !== ""
+          ? String(defaultStatus)
+          : "",
   };
 
   const schema = useMemo(
@@ -119,19 +124,26 @@ const TaskForm = ({
           htmlFor="task-status"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Status
+          Status <span className="text-[#ef4444]">*</span>
         </label>
         <select
           id="task-status"
-          className="border border-[#cbd5e1] rounded-lg px-3 py-2 text-sm outline-none bg-white cursor-pointer"
+          aria-invalid={Boolean(errors.status)}
+          className={`border rounded-lg px-3 py-2 text-sm outline-none bg-white cursor-pointer ${getFieldBorderClass(errors.status)}`}
           {...register("status")}
         >
+          <option value="">Choose Status</option>
           {groups.map((group) => (
             <option key={group.id} value={group.id}>
               {group.title}
             </option>
           ))}
         </select>
+        {errors.status && (
+          <p className="m-0 mt-1 text-xs text-[#ef4444]">
+            {errors.status.message}
+          </p>
+        )}
       </div>
 
       <div className="flex justify-end gap-2.5 border-t border-[#f1f5f9] pt-4">

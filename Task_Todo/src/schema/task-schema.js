@@ -13,7 +13,13 @@ export const taskSchema = z.object({
     .trim()
     .min(1, "Description is required")
     .max(50, "Description must be at most 50 characters"),
-  status: z.union([z.string(), z.number()]).optional(),
+  status: z
+    .union([z.string(), z.number(), z.null(), z.undefined()])
+    .refine(
+      (value) =>
+        value !== null && value !== undefined && String(value).trim() !== "",
+      { message: "Please choose a status" },
+    ),
 });
 
 export const createTaskSchema = (groups = [], currentTaskId = null) =>

@@ -24,7 +24,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-50"
+      className="fixed inset-0 bg-black/50 flex justify-center items-center p-4 z-60"
       onClick={onClose}
     >
       <div

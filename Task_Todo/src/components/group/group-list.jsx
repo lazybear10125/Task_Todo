@@ -1,9 +1,11 @@
+import { Plus } from "lucide-react";
 import Button from "../button/button";
 import GroupItem from "./group-item";
 
 const GroupList = ({
   groups = [],
   allGroups = groups,
+  selectedGroupId = null,
   onStatusChange,
   onAddTask,
   onEditGroup,
@@ -13,37 +15,51 @@ const GroupList = ({
   onOpenAddGroup,
 }) => {
   return (
-    <div className="container mx-auto w-full min-w-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 p-3 sm:p-4 lg:p-6 items-stretch overflow-x-hidden">
-      {groups.map((group) => (
-        <GroupItem
-          key={group.id}
-          group={group}
-          allGroups={allGroups}
-          onStatusChange={onStatusChange}
-          onAddTask={onAddTask}
-          onEditGroup={onEditGroup}
-          onDeleteGroup={onDeleteGroup}
-          onDeleteTask={onDeleteTask}
-          onEditTask={onEditTask}
-        />
-      ))}
+    <div
+      className="container mx-auto w-full       
+        min-w-0 grid grid-cols-1 md:grid-cols-2        
+        lg:grid-cols-4 gap-4 lg:gap-5 p-3 sm:p-4 lg:p-6
+        items-stretch overflow-x-hidden"
+    >
+      {groups.map((group) => {
+        const isSelected =
+          selectedGroupId != null &&
+          String(selectedGroupId) === String(group.id);
+
+        return (
+          <GroupItem
+            key={group.id}
+            group={group}
+            allGroups={allGroups}
+            isSelected={isSelected}
+            onStatusChange={onStatusChange}
+            onAddTask={onAddTask}
+            onEditGroup={onEditGroup}
+            onDeleteGroup={onDeleteGroup}
+            onDeleteTask={onDeleteTask}
+            onEditTask={onEditTask}
+          />
+        );
+      })}
 
       <Button
         type="button"
         variant="add"
+        effect="scale"
+        disableHover
         aria-label="Add Group"
         title="Add Group"
-        className="p-0! w-9 h-9 self-start justify-self-start"
+        className="p-0! w-full h-20 shrink-0 self-start
+            justify-self-start bg-transparent!         
+            text-[#64748b]! border! border-dashed!     
+            border-[#cbd5e1]! hover:bg-[#eff6ff]!      
+            hover:border-[black]!                    
+            hover:text-[black]! transition-all       
+            duration-200"
         onClick={() => onOpenAddGroup?.()}
       >
-        <svg
-          className="w-4 h-4 fill-current pointer-events-none"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 448 512"
-          aria-hidden="true"
-        >
-          <path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z" />
-        </svg>
+        Add Group
+        <Plus size={16} aria-hidden="true" />
       </Button>
     </div>
   );

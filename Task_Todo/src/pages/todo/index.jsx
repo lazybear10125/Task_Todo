@@ -119,10 +119,15 @@ const TodoPage = () => {
         onNavigateHome={handleNavigateHome}
         onSelectGroup={handleSelectGroupFromMenu}
         onResetGroups={handleResetGroups}
+        onAddGroup={handleOpenAddGroupModal}
         onOpenAddTask={handleOpenAddTaskModal}
       />
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden pt-32 sm:pt-28 md:pt-20">
+      <main
+        className={`flex-1 flex flex-col min-w-0 overflow-y-auto overflow-x-hidden pt-32 sm:pt-28 md:pt-20 transition-[padding] duration-250 ease-in-out ${
+          isMenuOpen ? "md:pl-72" : ""
+        }`}
+      >
         {isGroupNotFound && (
           <p className="text-center text-slate-500 mt-6 w-full">
             Not find GroupName fit!
@@ -131,6 +136,7 @@ const TodoPage = () => {
         <GroupList
           groups={filteredGroups}
           allGroups={groups}
+          selectedGroupId={activeSelectedGroupId}
           onStatusChange={handleChangeStatus}
           onAddTask={handleOpenAddTaskModal}
           onEditGroup={handleOpenEditGroupModal}

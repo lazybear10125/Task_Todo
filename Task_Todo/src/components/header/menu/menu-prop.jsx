@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import Button from "../../button/button";
+import { Plus } from "lucide-react";
 
 const MenuProp = ({
   isOpen,
@@ -12,13 +13,11 @@ const MenuProp = ({
   onSelectGroup,
   onNavigateHome,
   onResetGroups,
+  onAddGroup,
   children,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -28,7 +27,6 @@ const MenuProp = ({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -48,39 +46,33 @@ const MenuProp = ({
     onClose?.();
   };
 
+  // console.log("🚀 ~ MenuProp ~ onAddGroup:", onAddGroup);
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
-          key="menu-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex"
-          onClick={onClose}
-        >
+        <>
+          <motion.div
+            key="menu-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] md:hidden"
+            onClick={onClose}
+          />
           <motion.aside
+            key="menu-sidebar"
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={{ type: "tween", duration: 0.25, ease: "easeInOut" }}
-            className="bg-white h-full w-72 sm:w-80 md:w-96 max-w-[85vw] p-5 sm:p-6 shadow-2xl flex flex-col gap-4"
-            onClick={(event) => event.stopPropagation()}
+            className="fixed top-0 left-0 z-50 bg-white h-full w-72 max-w-[85vw] border-r border-[#e2e8f0] p-5 sm:p-6 shadow-xl flex flex-col gap-4"
             aria-label={title}
           >
             <div className="flex justify-between items-center border-b border-[#f1f5f9] pb-3">
               <h2 className="m-0 text-[18px] font-bold text-[#0f172a]">
                 {title}
               </h2>
-              <button
-                type="button"
-                className="bg-transparent border-0 text-[18px] text-[#94a3b8] hover:text-[#475569] cursor-pointer p-1 leading-none"
-                onClick={onClose}
-                aria-label="Close menu"
-              >
-                ✕
-              </button>
             </div>
 
             {onNavigateHome && (
@@ -96,7 +88,18 @@ const MenuProp = ({
 
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748b] pt-1">
               <span>Groups</span>
-              <span>{groups.length}</span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="add"
+                  onClick={onAddGroup}
+                  className="p-0!  shrink-0 self-start justify-self-start bg-transparent! text-[#64748b]! border!  border-[#cbd5e1]! hover:bg-[#eff6ff]! hover:border-[black]! hover:text-[black]! transition-all duration-200 rounded-full! "
+                  title="Add Group"
+                  aria-label="Add Group"
+                >
+                  <Plus size={16} />
+                </Button>
+                <span>{groups.length}</span>{" "}
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5">
@@ -114,12 +117,13 @@ const MenuProp = ({
                     return (
                       <Button
                         key={group.id}
+                        // isSelected={isSelected}
                         type="button"
                         variant="item_menu"
                         aria-current={isSelected ? "true" : undefined}
                         className={
                           isSelected
-                            ? "justify-between py-2 bg-[#eff6ff] !border-[#2563eb] !text-[#2563eb] font-bold"
+                            ? "justify-between py-2 bg-[#eff6ff] border-[#2563eb]! text-[#2563eb]! font-bold"
                             : "justify-between py-2"
                         }
                         onClick={() => handleGroupClick(group.id)}
@@ -153,7 +157,7 @@ const MenuProp = ({
               </div>
             )}
           </motion.aside>
-        </motion.div>
+        </>
       )}
     </AnimatePresence>
   );

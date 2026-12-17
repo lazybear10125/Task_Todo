@@ -4,6 +4,7 @@ import TaskList from "./task/task-list";
 const GroupItem = ({
   group,
   allGroups = [],
+  isSelected = false,
   onStatusChange,
   onAddTask,
   onEditGroup,
@@ -14,7 +15,9 @@ const GroupItem = ({
   return (
     <div
       id={`group-${group.id}`}
-      className="bg-[#f8fafc] w-full min-w-0 border border-[#e2e8f0] rounded-xl p-4 flex flex-col"
+      className={`bg-[#f8fafc] w-full min-w-0 border border-[#e2e8f0] rounded-xl p-4 flex flex-col transition-shadow duration-200 ${
+        isSelected ? "ring-2 ring-blue-500 ring-offset-1" : ""
+      }`}
     >
       <div className="flex justify-between items-center pb-3">
         <div className="flex items-center gap-2 m-0 text-base font-bold text-[#1e293b]">
