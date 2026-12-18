@@ -123,7 +123,7 @@ const MenuProp = ({
                         aria-current={isSelected ? "true" : undefined}
                         className={
                           isSelected
-                            ? "justify-between py-2 bg-[#eff6ff] border-[#2563eb]! text-[#2563eb]! font-bold"
+                            ? "justify-between py-2 bg-[#eff6ff] border-[gray]! text-[black]! font-bold"
                             : "justify-between py-2"
                         }
                         onClick={() => handleGroupClick(group.id)}
@@ -132,7 +132,7 @@ const MenuProp = ({
                         <span
                           className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${
                             isSelected
-                              ? "bg-[#dbeafe] text-[#1d4ed8]"
+                              ? "bg-[#dbeafe] text-[black]"
                               : "bg-[#f1f5f9] text-[#64748b]"
                           }`}
                         >

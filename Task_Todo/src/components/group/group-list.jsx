@@ -32,6 +32,7 @@ const GroupList = ({
             group={group}
             allGroups={allGroups}
             isSelected={isSelected}
+            setSelectedGroupId={selectedGroupId}
             onStatusChange={onStatusChange}
             onAddTask={onAddTask}
             onEditGroup={onEditGroup}

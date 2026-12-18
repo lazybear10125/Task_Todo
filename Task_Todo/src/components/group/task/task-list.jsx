@@ -1,6 +1,7 @@
 import TaskItem from "./task-item";
 
 const TaskList = ({
+  groupId,
   tasks = [],
   allGroups = [],
   onStatusChange,
@@ -16,10 +17,12 @@ const TaskList = ({
           No tasks yet
         </div>
       ) : (
-        tasks.map((task) => (
+        tasks.map((task, index) => (
           <TaskItem
             key={task.id}
             task={task}
+            index={index}
+            groupId={groupId}
             allGroups={allGroups}
             onStatusChange={onStatusChange}
             onDeleteTask={onDeleteTask}

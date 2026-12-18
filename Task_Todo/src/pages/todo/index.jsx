@@ -8,6 +8,7 @@ import {
   TaskForm,
 } from "../../components";
 import { useHeaderLogic } from "../../components/header/useHeaderLogic";
+import { TaskDragDropProvider } from "../../dnd-kit";
 import { useTodo } from "./useTodoLogic";
 
 const TodoPage = () => {
@@ -85,6 +86,15 @@ const TodoPage = () => {
   }, [pendingScrollGroupId, filteredGroups]);
 
   const handleSelectGroupFromMenu = (groupId) => {
+    if (
+      activeSelectedGroupId != null &&
+      String(activeSelectedGroupId) === String(groupId)
+    ) {
+      setSelectedGroupId(null);
+      setPendingScrollGroupId(null);
+      return;
+    }
+
     const targetGroup = groups.find(
       (group) => String(group.id) === String(groupId),
     );
@@ -133,18 +143,20 @@ const TodoPage = () => {
             Not find GroupName fit!
           </p>
         )}
-        <GroupList
-          groups={filteredGroups}
-          allGroups={groups}
-          selectedGroupId={activeSelectedGroupId}
-          onStatusChange={handleChangeStatus}
-          onAddTask={handleOpenAddTaskModal}
-          onEditGroup={handleOpenEditGroupModal}
-          onDeleteGroup={handleDeleteGroup}
-          onDeleteTask={handleDeleteTask}
-          onEditTask={handleOpenEditTaskModal}
-          onOpenAddGroup={handleOpenAddGroupModal}
-        />
+        <TaskDragDropProvider groups={groups} setGroups={setGroups}>
+          <GroupList
+            groups={filteredGroups}
+            allGroups={groups}
+            selectedGroupId={activeSelectedGroupId}
+            onStatusChange={handleChangeStatus}
+            onAddTask={handleOpenAddTaskModal}
+            onEditGroup={handleOpenEditGroupModal}
+            onDeleteGroup={handleDeleteGroup}
+            onDeleteTask={handleDeleteTask}
+            onEditTask={handleOpenEditTaskModal}
+            onOpenAddGroup={handleOpenAddGroupModal}
+          />
+        </TaskDragDropProvider>
       </main>
 
       <Modal
