@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import useScrollHeader from "../../hooks/useScrollHeader";
+import { useLanguage } from "../../i18n";
 import Button from "../button/button";
 import { MenuProp } from "./menu";
 
@@ -21,6 +22,7 @@ const Header = ({
   onOpenAddTask,
 }) => {
   const hidden = useScrollHeader();
+  const { lang, setLang, t } = useLanguage();
 
   const handleTitleClick = () => {
     if (onNavigateHome) {
@@ -59,8 +61,8 @@ const Header = ({
             variant="menu"
             size="icon"
             onClick={isMenuOpen ? onCloseMenu : onOpenMenu}
-            aria-label={isMenuOpen ? "Thu gọn sidebar" : "Mở rộng sidebar"}
-            title={isMenuOpen ? "Thu gọn sidebar" : "Mở rộng sidebar"}
+            aria-label={isMenuOpen ? t("sidebarCollapse") : t("sidebarExpand")}
+            title={isMenuOpen ? t("sidebarCollapse") : t("sidebarExpand")}
           >
             {isMenuOpen ? (
               <PanelLeftClose size={18} />
@@ -73,7 +75,7 @@ const Header = ({
             className="m-0 cursor-pointer text-[20px] font-bold text-[#0f172a]"
             onClick={handleTitleClick}
           >
-            Todo Task
+            {t("appTitle")}
           </h1>
         </div>
 
@@ -85,7 +87,7 @@ const Header = ({
             <div className="relative">
               <input
                 type="text"
-                placeholder="Enter group name..."
+                placeholder={t("searchPlaceholder")}
                 aria-invalid={Boolean(groupTitleError)}
                 className={`border rounded-lg px-3 py-2 text-sm outline-none w-50 ${
                   groupTitleError
@@ -111,7 +113,7 @@ const Header = ({
                 >
                   <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z" />
                 </svg>
-                Search
+                {t("searchButton")}
               </Button>
             </div>
           </form>
@@ -130,15 +132,44 @@ const Header = ({
             >
               <path d="M128 64C92.7 64 64 92.7 64 128L64 512C64 547.3 92.7 576 128 576L308 576C285.3 544.5 272 505.8 272 464C272 363.4 349.4 280.8 448 272.7L448 234.6C448 217.6 441.3 201.3 429.3 189.3L322.7 82.7C310.7 70.7 294.5 64 277.5 64L128 64zM389.5 240L296 240C282.7 240 272 229.3 272 216L272 122.5L389.5 240zM464 608C543.5 608 608 543.5 608 464C608 384.5 543.5 320 464 320C384.5 320 320 384.5 320 464C320 543.5 384.5 608 464 608zM480 400L480 448L528 448C536.8 448 544 455.2 544 464C544 472.8 536.8 480 528 480L480 480L480 528C480 536.8 472.8 544 464 544C455.2 544 448 536.8 448 528L448 480L400 480C391.2 480 384 472.8 384 464C384 455.2 391.2 448 400 448L448 448L448 400C448 391.2 455.2 384 464 384C472.8 384 480 391.2 480 400z" />
             </svg>
-            Add Task
+            {t("addTask")}
           </Button>
+
+          <div
+            role="group"
+            aria-label={t("languageLabel")}
+            className="inline-flex items-center rounded-lg border border-[#cbd5e1] bg-[#f8fafc] p-0.5 text-xs font-semibold"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("vi")}
+              className={`px-2 py-1 rounded-md cursor-pointer transition-colors border-0 ${
+                lang === "vi"
+                  ? "bg-[green] text-white"
+                  : "bg-transparent text-[#64748b] hover:text-[#0f172a]"
+              }`}
+            >
+              VN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`px-2 py-1 rounded-md cursor-pointer transition-colors border-0 ${
+                lang === "en"
+                  ? "bg-[green] text-white"
+                  : "bg-transparent text-[#64748b] hover:text-[#0f172a]"
+              }`}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </motion.header>
 
       <MenuProp
         isOpen={isMenuOpen}
         onClose={onCloseMenu}
-        title="Menu"
+        title={t("menuTitle")}
         groups={groups}
         selectedGroupId={selectedGroupId}
         onSelectGroup={onSelectGroup}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import defaultGroups from "../../constants/default-groups";
+import { useLanguage } from "../../i18n";
 import { normalizeText } from "../../schema";
 import {
   showErrorAlert,
@@ -16,6 +17,7 @@ const createInitialGroups = () =>
   }));
 
 export const useTodo = () => {
+  const { t } = useLanguage();
   const [groups, setGroups] = useState(createInitialGroups);
   console.log("🚀 ~ useTodo ~ groups:", groups);
   const [showTaskModal, setShowTaskModal] = useState(false);
@@ -83,21 +85,24 @@ export const useTodo = () => {
 
   const handleAddTask = (newTask) => {
     if (groups.length === 0) {
-      showErrorAlert("No groups available", "Please create a group first");
+      showErrorAlert(t("alerts.noGroupsTitle"), t("alerts.noGroupsText"));
       return false;
     }
 
     if (isDuplicateTask(newTask.title)) {
       showWarningAlert(
-        "Task already exists",
-        "This task title has already been used",
+        t("alerts.duplicateTaskTitle"),
+        t("alerts.duplicateTaskText"),
       );
       return false;
     }
 
     const requestedStatus = newTask.status;
     if (requestedStatus == null || String(requestedStatus).trim() === "") {
-      showErrorAlert("Status required", "Please choose a status");
+      showErrorAlert(
+        t("alerts.statusRequiredTitle"),
+        t("alerts.statusRequiredText"),
+      );
       return false;
     }
 
@@ -105,7 +110,10 @@ export const useTodo = () => {
       (group) => String(group.id) === String(requestedStatus),
     );
     if (!targetGroup) {
-      showErrorAlert("Invalid group", "Selected group does not exist");
+      showErrorAlert(
+        t("alerts.invalidGroupTitle"),
+        t("alerts.invalidGroupText"),
+      );
       return false;
     }
 
@@ -117,7 +125,7 @@ export const useTodo = () => {
       status: targetGroup.id,
     };
 
-    showSuccessAlert("Task new successfully created");
+    showSuccessAlert(t("alerts.taskCreated"));
 
     setGroups((prevGroups) =>
       prevGroups.map((group) => {
@@ -134,7 +142,7 @@ export const useTodo = () => {
 
   const handleUpdateTask = (updatedTask) => {
     if (isDuplicateTask(updatedTask.title, updatedTask.id)) {
-      showWarningAlert("This task title already exists");
+      showWarningAlert(t("alerts.duplicateTaskText"));
       return false;
     }
 
@@ -142,7 +150,7 @@ export const useTodo = () => {
       (group) => String(group.id) === String(updatedTask.status),
     );
     if (!targetGroup) {
-      showErrorAlert("Selected group does not exist");
+      showErrorAlert(t("alerts.invalidGroupText"));
       return false;
     }
 
@@ -153,7 +161,7 @@ export const useTodo = () => {
       status: targetGroup.id,
     };
 
-    showSuccessAlert("Editing successfully");
+    showSuccessAlert(t("alerts.taskUpdated"));
 
     setGroups((prevGroups) =>
       prevGroups.map((group) => {
@@ -227,7 +235,7 @@ export const useTodo = () => {
         ),
       })),
     );
-    showSuccessAlert("Delete Task successfully");
+    showSuccessAlert(t("alerts.taskDeleted"));
   };
 
   const handleDeleteGroup = (groupId) => {
@@ -236,20 +244,23 @@ export const useTodo = () => {
     setGroups((prevGroups) =>
       prevGroups.filter((group) => String(group.id) !== String(groupId)),
     );
-    showSuccessAlert("Delete Group successfully");
+    showSuccessAlert(t("alerts.groupDeleted"));
   };
 
   const handleAddGroup = (title = "") => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      showInforAlert("Group name required!", "Please enter a group name!");
+      showInforAlert(
+        t("alerts.groupRequiredTitle"),
+        t("alerts.groupRequiredText"),
+      );
       return false;
     }
 
     if (isDuplicateGroup(trimmedTitle)) {
       showErrorAlert(
-        "Group name already exists",
-        "This group name already exists",
+        t("alerts.duplicateGroupTitle"),
+        t("alerts.duplicateGroupText"),
       );
       return false;
     }
@@ -262,21 +273,24 @@ export const useTodo = () => {
     };
 
     setGroups((prevGroups) => [...prevGroups, newGroup]);
-    showSuccessAlert("Group new successfully created");
+    showSuccessAlert(t("alerts.groupCreated"));
     return true;
   };
 
   const handleUpdateGroup = (updatedGroup) => {
     const trimmedTitle = (updatedGroup?.title || "").trim();
     if (!trimmedTitle) {
-      showInforAlert("Group name required!", "Please enter a group name!");
+      showInforAlert(
+        t("alerts.groupRequiredTitle"),
+        t("alerts.groupRequiredText"),
+      );
       return false;
     }
 
     if (isDuplicateGroup(trimmedTitle, updatedGroup.id)) {
       showErrorAlert(
-        "Group name already exists",
-        "This group name already exists",
+        t("alerts.duplicateGroupTitle"),
+        t("alerts.duplicateGroupText"),
       );
       return false;
     }
@@ -292,7 +306,7 @@ export const useTodo = () => {
           : group,
       ),
     );
-    showSuccessAlert("Editing group successfully");
+    showSuccessAlert(t("alerts.groupUpdated"));
     return true;
   };
 

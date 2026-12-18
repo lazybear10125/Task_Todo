@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useLanguage } from "../../i18n";
 import Button from "../button/button";
 
 const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const { t } = useLanguage();
 
   const handleClose = () => {
     setIsOpen(false);
@@ -49,8 +51,8 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
     <div ref={menuRef} className="relative inline-block">
       <button
         type="button"
-        title="Group menu"
-        aria-label="Group menu"
+        title={t("groupMenuAria")}
+        aria-label={t("groupMenuAria")}
         className="p-1.5 text-[#64748b] hover:text-[#0f172a] hover:bg-[#e2e8f0] rounded-md cursor-pointer transition-colors flex items-center justify-center border-0 bg-transparent"
         onClick={handleToggle}
       >
@@ -72,7 +74,7 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
               className="text-xs px-2.5 py-1.5 w-full justify-center"
               onClick={handleAddTask}
             >
-              Add Task
+              {t("addTask")}
             </Button>
           )}
 
@@ -82,7 +84,7 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
               className="text-xs px-2.5 py-1.5 w-full justify-center"
               onClick={handleEditGroup}
             >
-              Edit Group
+              {t("editGroup")}
             </Button>
           )}
 
@@ -92,7 +94,7 @@ const GroupMenu = ({ group, onAddTask, onEditGroup, onDeleteGroup }) => {
               className="text-xs px-2.5 py-1.5 w-full justify-center"
               onClick={handleDeleteGroup}
             >
-              Delete Group
+              {t("deleteGroup")}
             </Button>
           )}
         </div>

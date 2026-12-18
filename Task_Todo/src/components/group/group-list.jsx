@@ -1,4 +1,6 @@
 import { Plus } from "lucide-react";
+
+import { useLanguage } from "../../i18n";
 import Button from "../button/button";
 import GroupItem from "./group-item";
 
@@ -14,6 +16,7 @@ const GroupList = ({
   onEditTask,
   onOpenAddGroup,
 }) => {
+  const { t } = useLanguage();
   return (
     <div
       className="container mx-auto w-full       
@@ -48,8 +51,8 @@ const GroupList = ({
         variant="add"
         effect="scale"
         disableHover
-        aria-label="Add Group"
-        title="Add Group"
+        aria-label={t("addGroup")}
+        title={t("addGroup")}
         className="p-0! w-full h-20 shrink-0 self-start
             justify-self-start bg-transparent!         
             text-[#64748b]! border! border-dashed!     
@@ -59,7 +62,7 @@ const GroupList = ({
             duration-200"
         onClick={() => onOpenAddGroup?.()}
       >
-        Add Group
+        {t("addGroup")}
         <Plus size={16} aria-hidden="true" />
       </Button>
     </div>

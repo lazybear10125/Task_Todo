@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
-import Button from "../../button/button";
 import { Plus } from "lucide-react";
+
+import { useLanguage } from "../../../i18n";
+import Button from "../../button/button";
 
 const MenuProp = ({
   isOpen,
@@ -16,6 +18,7 @@ const MenuProp = ({
   onAddGroup,
   children,
 }) => {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -82,19 +85,19 @@ const MenuProp = ({
                 className="justify-start py-2"
                 onClick={handleHomeClick}
               >
-                Home (All Groups)
+                {t("homeAllGroups")}
               </Button>
             )}
 
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748b] pt-1">
-              <span>Groups</span>
+              <span>{t("groupsLabel")}</span>
               <div className="flex items-center gap-2">
                 <Button
                   variant="add"
                   onClick={onAddGroup}
                   className="p-0!  shrink-0 self-start justify-self-start bg-transparent! text-[#64748b]! border!  border-[#cbd5e1]! hover:bg-[#eff6ff]! hover:border-[black]! hover:text-[black]! transition-all duration-200 rounded-full! "
-                  title="Add Group"
-                  aria-label="Add Group"
+                  title={t("addGroup")}
+                  aria-label={t("addGroup")}
                 >
                   <Plus size={16} />
                 </Button>
@@ -106,7 +109,7 @@ const MenuProp = ({
               {children ??
                 (groups.length === 0 ? (
                   <p className="m-0 text-sm text-[#94a3b8] text-center py-6 border border-dashed border-[#e2e8f0] rounded-lg">
-                    No groups available
+                    {t("noGroupsAvailable")}
                   </p>
                 ) : (
                   groups.map((group) => {
@@ -152,7 +155,7 @@ const MenuProp = ({
                   className="w-full justify-center py-2 text-sm"
                   onClick={handleResetClick}
                 >
-                  Reset Default Groups
+                  {t("resetDefaultGroups")}
                 </Button>
               </div>
             )}

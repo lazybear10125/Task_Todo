@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useLanguage } from "../../../i18n";
 import { createTaskSchema } from "../../../schema";
 import Button from "../../button/button";
 
@@ -17,6 +18,7 @@ const TaskForm = ({
   onClose,
   onSaveTask,
 }) => {
+  const { t } = useLanguage();
   const isEditMode = Boolean(taskToEdit);
   const initialValues = {
     title: taskToEdit?.title || "",
@@ -30,8 +32,8 @@ const TaskForm = ({
   };
 
   const schema = useMemo(
-    () => createTaskSchema(groups, taskToEdit?.id),
-    [groups, taskToEdit?.id],
+    () => createTaskSchema(groups, taskToEdit?.id, t),
+    [groups, taskToEdit?.id, t],
   );
 
   const {
@@ -79,14 +81,14 @@ const TaskForm = ({
           htmlFor="task-title"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Title <span className="text-[#ef4444]">*</span>
+          {t("taskTitleLabel")} <span className="text-[#ef4444]">*</span>
         </label>
         <input
           id="task-title"
           type="text"
           aria-invalid={Boolean(errors.title)}
           className={`border rounded-lg px-3 py-2 text-sm outline-none ${getFieldBorderClass(errors.title)}`}
-          placeholder="Enter task title..."
+          placeholder={t("taskTitlePlaceholder")}
           {...register("title")}
           autoComplete="off"
         />
@@ -102,14 +104,14 @@ const TaskForm = ({
           htmlFor="task-description"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Description <span className="text-[#ef4444]">*</span>
+          {t("taskDescriptionLabel")} <span className="text-[#ef4444]">*</span>
         </label>
         <textarea
           id="task-description"
           rows="4"
           aria-invalid={Boolean(errors.description)}
           className={`border rounded-lg px-3 py-2 text-sm outline-none resize-y ${getFieldBorderClass(errors.description)}`}
-          placeholder="Enter task description..."
+          placeholder={t("taskDescriptionPlaceholder")}
           {...register("description")}
         />
         {errors.description && (
@@ -124,7 +126,7 @@ const TaskForm = ({
           htmlFor="task-status"
           className="text-[13px] font-semibold text-[#334155] mb-1.5"
         >
-          Status <span className="text-[#ef4444]">*</span>
+          {t("taskStatusLabel")} <span className="text-[#ef4444]">*</span>
         </label>
         <select
           id="task-status"
@@ -132,7 +134,7 @@ const TaskForm = ({
           className={`border rounded-lg px-3 py-2 text-sm outline-none bg-white cursor-pointer ${getFieldBorderClass(errors.status)}`}
           {...register("status")}
         >
-          <option value="">Choose Status</option>
+          <option value="">{t("chooseStatus")}</option>
           {groups.map((group) => (
             <option key={group.id} value={group.id}>
               {group.title}
@@ -148,10 +150,10 @@ const TaskForm = ({
 
       <div className="flex justify-end gap-2.5 border-t border-[#f1f5f9] pt-4">
         <Button variant="cancel" onClick={handleCancel}>
-          Cancel
+          {t("cancel")}
         </Button>
         <Button variant="save" type="submit">
-          {isEditMode ? "Save Changes" : "Create Task"}
+          {isEditMode ? t("saveChanges") : t("createTask")}
         </Button>
       </div>
     </form>

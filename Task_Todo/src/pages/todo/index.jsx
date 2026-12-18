@@ -9,9 +9,11 @@ import {
 } from "../../components";
 import { useHeaderLogic } from "../../components/header/useHeaderLogic";
 import { TaskDragDropProvider } from "../../dnd-kit";
+import { useLanguage } from "../../i18n";
 import { useTodo } from "./useTodoLogic";
 
 const TodoPage = () => {
+  const { t } = useLanguage();
   const {
     groups,
     setGroups,
@@ -140,7 +142,7 @@ const TodoPage = () => {
       >
         {isGroupNotFound && (
           <p className="text-center text-slate-500 mt-6 w-full">
-            Not find GroupName fit!
+            {t("groupNotFound")}
           </p>
         )}
         <TaskDragDropProvider groups={groups} setGroups={setGroups}>
@@ -162,7 +164,7 @@ const TodoPage = () => {
       <Modal
         isOpen={showGroupModal}
         onClose={handleCloseGroupModal}
-        title={editGroup ? "Edit Group" : "Add Group"}
+        title={editGroup ? t("editGroup") : t("addGroup")}
       >
         <GroupForm
           groups={groups}
@@ -175,7 +177,7 @@ const TodoPage = () => {
       <Modal
         isOpen={showTaskModal}
         onClose={handleCloseTaskModal}
-        title={editTask ? "Edit Task" : "Add Task"}
+        title={editTask ? t("editTask") : t("addTask")}
       >
         <TaskForm
           groups={groups}

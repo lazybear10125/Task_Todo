@@ -1,6 +1,7 @@
 import { GripVertical } from "lucide-react";
 
 import { useSortableTask } from "../../../dnd-kit";
+import { useLanguage } from "../../../i18n";
 import Button from "../../button/button";
 
 const TaskCard = ({
@@ -13,6 +14,7 @@ const TaskCard = ({
   isDragging = false,
   isOverlay = false,
 }) => {
+  const { t } = useLanguage();
   const handleEdit = (event) => {
     event.stopPropagation();
     if (!onEditTask) return;
@@ -57,12 +59,12 @@ const TaskCard = ({
               className="text-xs px-2.5 py-1 rounded-md hover:underline"
               onClick={handleEdit}
             >
-              Edit
+              {t("edit")}
             </Button>
           )}
           {onDeleteTask && (
             <Button variant="delete" onClick={handleDelete}>
-              Delete
+              {t("delete")}
             </Button>
           )}
         </div>
@@ -70,13 +72,13 @@ const TaskCard = ({
 
       {task.description && (
         <p className="w-full min-w-0 m-0 text-[13px] text-[#475569] whitespace-pre-wrap wrap-anywhere">
-          <strong>Content:</strong> {task.description}
+          <strong>{t("contentLabel")}</strong> {task.description}
         </p>
       )}
 
       <div className="flex justify-between items-center pt-1 text-xs">
         <span className="text-[#64748b]">
-          <strong>Status:</strong>
+          <strong>{t("statusLabel")}</strong>
         </span>
         <select
           className="bg-[#f1f5f9] border border-[#cbd5e1] rounded-md px-2 py-0.75 text-xs text-[#334155] cursor-pointer outline-none"
